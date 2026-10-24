@@ -1,0 +1,51 @@
+import { Link, useLocation } from 'wouter'
+import { useAuth } from '../store/authStore'
+import styles from './Navbar.module.css'
+
+export function Navbar() {
+  const [location] = useLocation()
+  const { user, logout } = useAuth()
+
+  return (
+    <header className={styles.header}>
+      <div className={styles.titleArea}>
+        <Link href="/">
+          <h1>Nutridex</h1>
+        </Link>
+        <nav className={styles.navLinks}>
+          <Link
+            href="/"
+            className={`${styles.navLink} ${location === '/' ? styles.navLinkActive : ''}`}
+          >
+            Diary
+          </Link>
+          <Link
+            href="/foods"
+            className={`${styles.navLink} ${location === '/foods' ? styles.navLinkActive : ''}`}
+          >
+            Foods
+          </Link>
+        </nav>
+      </div>
+
+      <div className={styles.userBar}>
+        {user ? (
+          <>
+            <span className={styles.badge}>👤 {user.username}</span>
+            <button
+              type="button"
+              className={styles.logoutBtn}
+              onClick={logout}
+            >
+              Sign out
+            </button>
+          </>
+        ) : (
+          <Link href="/login" className={styles.loginBtn}>
+            Sign in
+          </Link>
+        )}
+      </div>
+    </header>
+  )
+}

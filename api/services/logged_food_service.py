@@ -1,0 +1,148 @@
+import sqlite3
+from typing import Optional
+from schemas import (
+    DayLogResponse,
+    LoggedFoodItemResponse,
+    NutrientBreakdown,
+    ParsedFoodItemInput,
+)
+from services.food_service import find_food_by_description, get_food_by_id
+
+
+def get_raw_logged_foods(
+    db: sqlite3.Connection, user_id: int, day: str
+) -> Optional[dict]:
+    cursor = db.cursor()
+    cursor.execute(
+        """
+        SELECT id, day, raw_text, created_at, modified_at, user_id
+        FROM logged_foods
+        WHERE user_id = ? AND day = ?
+        """,
+        (user_id, day),
+    )
+    row = cursor.fetchone()
+    return dict(row) if row else None
+
+
+def get_day_summary(db: sqlite3.Connection, user_id: int, day: str) -> DayLogResponse:
+    raw_entry = get_raw_logged_foods(db, user_id, day)
+    raw_text = raw_entry["raw_text"] if raw_entry else ""
+
+    cursor = db.cursor()
+    cursor.execute(
+        """
+        SELECT lf.id, lf.day, lf.food_id, lf.grams, lf.user_id,
+               f.description, f.calories_100g, f.carbs_100g, f.protein_100g, f.fats_100g, f.fiber_100g
+        FROM logged_food lf
+        LEFT JOIN food f ON lf.food_id = f.id
+        WHERE lf.user_id = ? AND lf.day = ?
+        ORDER BY lf.id ASC
+        """,
+        (user_id, day),
+    )
+    rows = cursor.fetchall()
+
+    items: list[LoggedFoodItemResponse] = []
+    total_cal = 0.0
+    total_carbs = 0.0
+    total_protein = 0.0
+    total_fats = 0.0
+    total_fiber = 0.0
+
+    for r in rows:
+        grams = float(r["grams"])
+        nutrients = None
+        if r["calories_100g"] is not None:
+            factor = grams / 100.0
+            cal = round(float(r["calories_100g"]) * factor, 2)
+            carbs = round(float(r["carbs_100g"]) * factor, 2)
+            prot = round(float(r["protein_100g"]) * factor, 2)
+            fats = round(float(r["fats_100g"]) * factor, 2)
+            fib = round(float(r["fiber_100g"]) * factor, 2)
+
+            nutrients = NutrientBreakdown(
+                calories=cal, carbs=carbs, protein=prot, fats=fats, fiber=fib
+            )
+            total_cal += cal
+            total_carbs += carbs
+            total_protein += prot
+            total_fats += fats
+            total_fiber += fib
+
+        items.append(
+            LoggedFoodItemResponse(
+                id=r["id"],
+                day=r["day"],
+                food_id=r["food_id"],
+                description=r["description"],
+                grams=grams,
+                nutrients=nutrients,
+            )
+        )
+
+    return DayLogResponse(
+        day=day,
+        raw_text=raw_text,
+        total_nutrients=NutrientBreakdown(
+            calories=round(total_cal, 2),
+            carbs=round(total_carbs, 2),
+            protein=round(total_protein, 2),
+            fats=round(total_fats, 2),
+            fiber=round(total_fiber, 2),
+        ),
+        items=items,
+    )
+
+
+def sync_day_logged_foods(
+    db: sqlite3.Connection,
+    user_id: int,
+    day: str,
+    raw_text: str,
+    items: list[ParsedFoodItemInput],
+) -> DayLogResponse:
+    cursor = db.cursor()
+
+    try:
+        # 1. Upsert raw text in logged_foods
+        cursor.execute(
+            """
+            INSERT INTO logged_foods (day, raw_text, user_id, modified_at)
+            VALUES (?, ?, ?, datetime('now'))
+            ON CONFLICT(user_id, day) DO UPDATE SET
+                raw_text = excluded.raw_text,
+                modified_at = datetime('now')
+            """,
+            (day, raw_text, user_id),
+        )
+
+        # 2. Delete all existing logged_food entries for this day and user
+        cursor.execute(
+            "DELETE FROM logged_food WHERE user_id = ? AND day = ?",
+            (user_id, day),
+        )
+
+        # 3. Insert new parsed entries in transaction
+        for item in items:
+            food_id = item.food_id
+            if food_id is None and item.description:
+                matched = find_food_by_description(db, item.description, user_id)
+                if matched:
+                    food_id = matched["id"]
+
+            cursor.execute(
+                """
+                INSERT INTO logged_food (day, food_id, grams, user_id)
+                VALUES (?, ?, ?, ?)
+                """,
+                (day, food_id, item.grams, user_id),
+            )
+
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    return get_day_summary(db, user_id, day)
+

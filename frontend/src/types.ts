@@ -1,0 +1,56 @@
+export interface User {
+  id: number;
+  username: string;
+  created_at: string;
+  modified_at: string;
+}
+
+export interface Food {
+  id: number;
+  description: string;
+  calories_100g: number;
+  carbs_100g: number;
+  protein_100g: number;
+  fats_100g: number;
+  fiber_100g: number;
+  created_at: string;
+  modified_at: string;
+  user_id: number | null;
+}
+
+export interface NutrientBreakdown {
+  calories: number;
+  carbs: number;
+  protein: number;
+  fats: number;
+  fiber: number;
+}
+
+export interface LoggedFoodItem {
+  id?: number;
+  day: string;
+  food_id: number | null;
+  description: string | null;
+  grams: number;
+  nutrients: NutrientBreakdown | null;
+}
+
+export interface DayLogResponse {
+  day: string;
+  raw_text: string;
+  total_nutrients: NutrientBreakdown;
+  items: LoggedFoodItem[];
+}
+
+export interface ParsedItemInput {
+  food_id?: number | null;
+  description?: string | null;
+  grams: number;
+}
+
+export interface SyncPayload {
+  day: string;
+  raw_text: string;
+  items: ParsedItemInput[];
+}
+

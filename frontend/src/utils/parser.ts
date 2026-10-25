@@ -1,5 +1,5 @@
 import { parseIngredient } from 'parse-ingredient'
-import type { ParsedItemInput } from './types'
+import type { ParsedItemInput } from '../types'
 
 export function parseNaturalFoodText(text: string): ParsedItemInput[] {
   if (!text || !text.trim()) {

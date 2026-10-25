@@ -2,29 +2,12 @@ import { useState, useRef, useEffect } from 'react'
 import { Link } from 'wouter'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api'
-import { parseNaturalFoodText, replaceFoodDescriptionInText } from '../parser'
+import { parseNaturalFoodText, replaceFoodDescriptionInText } from '../utils/parser'
 import { getActiveFoodUnderCursor, type ActiveWordSegment } from '../cursorFood'
 import { useAuth } from '../store/authStore'
+import { getTodayString, shiftDateString } from '../utils/date'
 import type { DayLogResponse, SyncPayload, Food, WeightRecord, TargetRecord } from '../types'
 import styles from './DiaryPage.module.css'
-
-function getTodayString(): string {
-  const d = new Date()
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
-function shiftDateString(dateStr: string, daysDelta: number): string {
-  const [year, month, day] = dateStr.split('-').map(Number)
-  const d = new Date(year, month - 1, day)
-  d.setDate(d.getDate() + daysDelta)
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const dt = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${dt}`
-}
 
 function formatNutrientInt(val: number): number {
   if (val < 1) return 0

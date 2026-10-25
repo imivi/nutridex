@@ -2,17 +2,10 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api'
 import { useAuth } from '../store/authStore'
+import { getTodayString } from '../utils/date'
 import type { WeightRecord } from '../types'
 import { WeightChart } from '../components/WeightChart'
 import styles from './WeightsPage.module.css'
-
-function getTodayString() {
-  const d = new Date()
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
 
 function formatTime(createdAt: string): string {
   if (!createdAt) return '-'

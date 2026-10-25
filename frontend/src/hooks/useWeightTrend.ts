@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import type { WeightRecord } from '../types'
+import { formatMonthDay, addDays } from '../utils/date'
 
 export interface WeightTrendResult {
   labels: string[]
@@ -138,10 +139,7 @@ export function useWeightTrend(weights: WeightRecord[]): WeightTrendResult {
 
     if (n === 1) {
       const single = sorted[0]
-      const label = (() => {
-        const d = new Date(single.created_at || single.day)
-        return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`
-      })()
+      const label = formatMonthDay(single.created_at || single.day)
 
       return {
         labels: [label],
@@ -163,12 +161,9 @@ export function useWeightTrend(weights: WeightRecord[]): WeightTrendResult {
     const trendPoints = calculateZeroPhaseSES(sorted, ALPHA_BASE)
 
     // 2. Format historical date labels ("MM/DD")
-    const formattedLabels = sorted.map((record) => {
-      const d = new Date(record.created_at || record.day)
-      const month = String(d.getMonth() + 1).padStart(2, '0')
-      const day = String(d.getDate()).padStart(2, '0')
-      return `${month}/${day}`
-    })
+    const formattedLabels = sorted.map((record) =>
+      formatMonthDay(record.created_at || record.day)
+    )
 
     // 3. Slope and weekly rate of change
     const slope = calculateOLSSlope(sorted, trendPoints, EVALUATION_WINDOW_DAYS)
@@ -184,10 +179,8 @@ export function useWeightTrend(weights: WeightRecord[]): WeightTrendResult {
       const st = trendPoints[n - 1]
 
       for (let k = 1; k <= PROJECTION_DAYS; k++) {
-        const futDate = new Date(lastRecordDate.getTime() + k * 86400000)
-        const futMonth = String(futDate.getMonth() + 1).padStart(2, '0')
-        const futDay = String(futDate.getDate()).padStart(2, '0')
-        projectionLabels.push(`${futMonth}/${futDay}`)
+        const futDate = addDays(lastRecordDate, k)
+        projectionLabels.push(formatMonthDay(futDate))
       }
 
       // Projection anchors seamlessly at index n - 1 (current trend point)

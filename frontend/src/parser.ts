@@ -51,3 +51,71 @@ export function parseNaturalFoodText(text: string): ParsedItemInput[] {
   return parsedItems
 }
 
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * Replaces the food description of the ingredient at targetIndex in fullText
+ * with replacementFoodName, without modifying any other food in the text.
+ */
+export function replaceFoodDescriptionInText(
+  fullText: string,
+  targetIndex: number,
+  replacementFoodName: string,
+  oldDesc?: string | null
+): string {
+  // Find all non-empty segments delimited by commas or newlines
+  const matches = [...fullText.matchAll(/[^,\n]+/g)].filter(
+    (m) => m[0].trim().length > 0
+  )
+
+  if (targetIndex < 0 || targetIndex >= matches.length) {
+    return fullText
+  }
+
+  const match = matches[targetIndex]
+  const segStart = match.index
+  const segEnd = segStart + match[0].length
+  let segText = match[0]
+
+  let replaced = false
+
+  // 1. Try matching oldDesc if provided within this specific segment
+  if (oldDesc && oldDesc.trim()) {
+    const cleanOld = oldDesc.trim()
+    const regex = new RegExp('\\b' + escapeRegex(cleanOld) + '\\b', 'i')
+    if (regex.test(segText)) {
+      segText = segText.replace(regex, replacementFoodName)
+      replaced = true
+    }
+  }
+
+  // 2. If not replaced, use parseIngredient to find the food description in this segment
+  if (!replaced) {
+    try {
+      const parsed = parseIngredient(segText.trim())
+      if (parsed && parsed.length > 0 && parsed[0].description) {
+        const desc = parsed[0].description.replace(/^of\s+/i, '').trim()
+        if (desc) {
+          const regex = new RegExp('\\b' + escapeRegex(desc) + '\\b', 'i')
+          if (regex.test(segText)) {
+            segText = segText.replace(regex, replacementFoodName)
+            replaced = true
+          }
+        }
+      }
+    } catch {
+      // fallback
+    }
+  }
+
+  // 3. Fallback: replace within the segment
+  if (!replaced) {
+    const trimmed = segText.trim()
+    segText = segText.replace(trimmed, replacementFoodName)
+  }
+
+  return fullText.slice(0, segStart) + segText + fullText.slice(segEnd)
+}
+

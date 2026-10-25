@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import { Link } from 'wouter'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api'
-import { parseNaturalFoodText } from '../parser'
+import { parseNaturalFoodText, replaceFoodDescriptionInText } from '../parser'
 import { getActiveFoodUnderCursor, type ActiveWordSegment } from '../cursorFood'
 import { useAuth } from '../store/authStore'
 import type { DayLogResponse, SyncPayload, Food, WeightRecord, TargetRecord } from '../types'
@@ -233,10 +233,18 @@ export function DiaryPage() {
     })
   }
 
-  // Handle accepting a fuzzy suggestion in the table
-  const handleAcceptSuggestion = (oldRawWord: string, replacementFoodName: string) => {
-    const regex = new RegExp(`\\b${oldRawWord}\\b`, 'i')
-    const updatedText = textInput.replace(regex, replacementFoodName)
+  // Handle accepting a fuzzy suggestion in the table for a specific item row
+  const handleAcceptSuggestion = (
+    itemIndex: number,
+    oldRawWord: string,
+    replacementFoodName: string
+  ) => {
+    const updatedText = replaceFoodDescriptionInText(
+      textInput,
+      itemIndex,
+      replacementFoodName,
+      oldRawWord
+    )
     setTextInput(updatedText)
     setIsSyncing(true)
 
@@ -630,12 +638,14 @@ export function DiaryPage() {
                                     key={s.id}
                                     type="button"
                                     className={styles.suggestionPill}
-                                    onClick={() =>
+                                    onClick={(e) => {
+                                      e.stopPropagation()
                                       handleAcceptSuggestion(
+                                        index,
                                         item.raw_description || item.description || '',
                                         s.description
                                       )
-                                    }
+                                    }}
                                   >
                                     {s.description}
                                   </button>
@@ -653,12 +663,14 @@ export function DiaryPage() {
                                     key={s.id}
                                     type="button"
                                     className={styles.suggestionPill}
-                                    onClick={() =>
+                                    onClick={(e) => {
+                                      e.stopPropagation()
                                       handleAcceptSuggestion(
+                                        index,
                                         item.raw_description || item.description || '',
                                         s.description
                                       )
-                                    }
+                                    }}
                                   >
                                     {s.description}
                                   </button>

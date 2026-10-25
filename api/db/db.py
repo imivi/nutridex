@@ -1,9 +1,10 @@
+import os
 from pathlib import Path
 import sqlite3
 from typing import Generator
 
 API_DIR = Path(__file__).resolve().parent
-DB_PATH = API_DIR / "nutridex.db"
+DB_PATH = Path(os.getenv("DATABASE_PATH", str(API_DIR / "nutridex.db")))
 INIT_SQL_PATH = API_DIR / "init.sql"
 SEED_SQL_PATH = API_DIR / "seed.sql"
 

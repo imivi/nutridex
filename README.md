@@ -76,3 +76,20 @@ Here, $m$ represents your current loss or gain rate (e.g., $-0.2\text{ kg/day}$)
 3. **Linear Extrapolation:**
 * **Next Value:** $\hat{Y}_{t+k} = S_t + (m \times k)$
 * **Days to Goal:** $\text{Days} = \frac{\text{Current Trend} - \text{Goal Weight}}{\vert{}m\vert{}}$
+
+## Running with Docker
+
+Run both frontend and backend with a single command using Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+- **Frontend:** http://localhost:3000
+- **Backend API & Swagger Docs:** http://localhost:8000/docs
+- **Default Test Users:**
+  - `admin` / `password123` (Admin)
+  - `user1` / `password123`
+  - `user2` / `password123`
+
+The SQLite database persists in the named Docker volume `nutridex-data`.

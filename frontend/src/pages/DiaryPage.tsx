@@ -398,6 +398,12 @@ export function DiaryPage() {
 
         {/* Daily Weight Section */}
         <div className={styles.weightSection}>
+          {currentDayAvgWeight !== null && (
+            <div className={styles.avgWeightDisplay}>
+              <span className={styles.avgWeightLabel}>Current day average:</span>
+              <span className={styles.avgWeightValue}>{currentDayAvgWeight} kg</span>
+            </div>
+          )}
           <button
             type="button"
             className={styles.logWeightBtn}

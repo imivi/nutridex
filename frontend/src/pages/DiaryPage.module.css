@@ -63,12 +63,20 @@
   border-color: #0284c7;
 }
 
-/* Clean open section headers */
+/* Clean summary card providing distinct separation for daily totals */
+.summaryCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
 .summaryHeader {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 0.85rem;
+  margin-bottom: 1rem;
 }
 
 .diaryHeader {
@@ -97,12 +105,12 @@
   color: #94a3b8;
 }
 
-/* Clean, borderless Macro Summary: airy typography */
+/* Macro Summary: cohesive horizontal row inside single card */
 .macroSummary {
   display: grid;
-  grid-template-columns: 1.5fr repeat(4, 1fr);
-  gap: 1.5rem;
-  padding-bottom: 0.5rem;
+  grid-template-columns: 1.4fr repeat(4, 1fr);
+  gap: 1.25rem;
+  align-items: center;
 }
 
 @media (max-width: 768px) {
@@ -115,34 +123,83 @@
 .macroBox {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.2rem;
+}
+
+.macroHighlight {
+  border-right: 1px solid #f1f5f9;
+  padding-right: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .macroHighlight {
+    border-right: none;
+    padding-right: 0;
+  }
 }
 
 .macroLabel {
-  font-size: 0.75rem;
+  font-size: 0.725rem;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   color: #64748b;
   font-weight: 600;
 }
 
 .macroVal {
-  font-size: 1.75rem;
+  font-size: 1.65rem;
   font-weight: 700;
   color: #0284c7;
   letter-spacing: -0.02em;
 }
 
 .unit {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 500;
   color: #64748b;
 }
 
 .macroValSmall {
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 600;
   color: #1e293b;
+}
+
+/* Color-coded nutrients: fiber=green, fats=blue, carbs=yellow/orange, protein=red */
+.proteinColor {
+  color: #dc2626;
+}
+
+.carbsColor {
+  color: #d97706;
+}
+
+.fatsColor {
+  color: #2563eb;
+}
+
+.fiberColor {
+  color: #16a34a;
+}
+
+.proteinCell {
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.carbsCell {
+  color: #d97706;
+  font-weight: 500;
+}
+
+.fatsCell {
+  color: #2563eb;
+  font-weight: 500;
+}
+
+.fiberCell {
+  color: #16a34a;
+  font-weight: 500;
 }
 
 /* Editor container with backdrop highlight */
@@ -323,6 +380,82 @@
 
 .table tr:last-child td {
   border-bottom: none;
+}
+
+/* Table header color indicators */
+.thCalorie {
+  color: #0284c7;
+}
+
+.thCarbs {
+  color: #d97706;
+}
+
+.thProtein {
+  color: #dc2626;
+}
+
+.thFats {
+  color: #2563eb;
+}
+
+.thFiber {
+  color: #16a34a;
+}
+
+/* Cell progress bar & layout */
+.cellProgressWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 95px;
+}
+
+.cellValueRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.cellPctText {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.cellProgressBarTrack {
+  width: 100%;
+  height: 4px;
+  background-color: #f1f5f9;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.cellProgressBarFill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.3s ease-in-out;
+}
+
+.calorieProgressFill {
+  background-color: #0284c7;
+}
+
+.carbsProgressFill {
+  background-color: #d97706;
+}
+
+.proteinProgressFill {
+  background-color: #dc2626;
+}
+
+.fatsProgressFill {
+  background-color: #2563eb;
+}
+
+.fiberProgressFill {
+  background-color: #16a34a;
 }
 
 .foodName {

@@ -27,6 +27,11 @@ function shiftDateString(dateStr: string, daysDelta: number): string {
   return `${y}-${m}-${dt}`
 }
 
+function formatNutrientInt(val: number): number {
+  if (val < 1) return 0
+  return Math.round(val)
+}
+
 export function DiaryPage() {
   const queryClient = useQueryClient()
   const { user } = useAuth()
@@ -244,7 +249,6 @@ export function DiaryPage() {
             </svg>
           </button>
 
-          <label htmlFor="day">Day:</label>
           <input
             id="day"
             type="date"
@@ -278,10 +282,7 @@ export function DiaryPage() {
       </div>
 
       {/* 1. Daily Summary (Total Calories & Macros) ABOVE Textarea */}
-      <section className={styles.summarySection}>
-        <div className={styles.summaryHeader}>
-          <h2 className={styles.cardTitle}>Daily Summary</h2>
-        </div>
+      <section className={styles.summaryCard}>
 
         <div className={styles.macroSummary}>
           <div className={`${styles.macroBox} ${styles.macroHighlight}`}>
@@ -293,28 +294,28 @@ export function DiaryPage() {
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Protein</span>
-            <span className={styles.macroValSmall}>
+            <span className={`${styles.macroValSmall} ${styles.proteinColor}`}>
               {totalNutrients.protein.toFixed(1)}g
             </span>
           </div>
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Carbs</span>
-            <span className={styles.macroValSmall}>
+            <span className={`${styles.macroValSmall} ${styles.carbsColor}`}>
               {totalNutrients.carbs.toFixed(1)}g
             </span>
           </div>
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Fats</span>
-            <span className={styles.macroValSmall}>
+            <span className={`${styles.macroValSmall} ${styles.fatsColor}`}>
               {totalNutrients.fats.toFixed(1)}g
             </span>
           </div>
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Fiber</span>
-            <span className={styles.macroValSmall}>
+            <span className={`${styles.macroValSmall} ${styles.fiberColor}`}>
               {totalNutrients.fiber.toFixed(1)}g
             </span>
           </div>
@@ -415,11 +416,11 @@ export function DiaryPage() {
                 <tr>
                   <th>Food Description</th>
                   <th>Amount</th>
-                  <th>Calories</th>
-                  <th>Carbs</th>
-                  <th>Protein</th>
-                  <th>Fats</th>
-                  <th>Fiber</th>
+                  <th className={styles.thCalorie}>Calories</th>
+                  <th className={styles.thCarbs}>Carbs</th>
+                  <th className={styles.thProtein}>Protein</th>
+                  <th className={styles.thFats}>Fats</th>
+                  <th className={styles.thFiber}>Fiber</th>
                 </tr>
               </thead>
               <tbody>
@@ -428,6 +429,32 @@ export function DiaryPage() {
                     !item.food_id && item.description
                       ? getFuzzyFoodSuggestions(item.description, 2)
                       : []
+
+                  // Calculate percentages relative to the daily totals
+                  const calPct =
+                    item.nutrients && totalNutrients.calories > 0
+                      ? Math.min(100, Math.round((item.nutrients.calories / totalNutrients.calories) * 100))
+                      : 0
+
+                  const carbsPct =
+                    item.nutrients && totalNutrients.carbs > 0
+                      ? Math.min(100, Math.round((item.nutrients.carbs / totalNutrients.carbs) * 100))
+                      : 0
+
+                  const proteinPct =
+                    item.nutrients && totalNutrients.protein > 0
+                      ? Math.min(100, Math.round((item.nutrients.protein / totalNutrients.protein) * 100))
+                      : 0
+
+                  const fatsPct =
+                    item.nutrients && totalNutrients.fats > 0
+                      ? Math.min(100, Math.round((item.nutrients.fats / totalNutrients.fats) * 100))
+                      : 0
+
+                  const fiberPct =
+                    item.nutrients && totalNutrients.fiber > 0
+                      ? Math.min(100, Math.round((item.nutrients.fiber / totalNutrients.fiber) * 100))
+                      : 0
 
                   return (
                     <tr key={item.id ?? index}>
@@ -460,13 +487,111 @@ export function DiaryPage() {
                         )}
                       </td>
                       <td>{item.grams}g</td>
-                      <td className={styles.calorieCell}>
-                        {item.nutrients ? `${item.nutrients.calories} kcal` : '-'}
+
+                      {/* Calories */}
+                      <td>
+                        {item.nutrients ? (
+                          <div className={styles.cellProgressWrapper}>
+                            <div className={styles.cellValueRow}>
+                              <span className={styles.calorieCell}>
+                                {Math.round(item.nutrients.calories)} kcal
+                              </span>
+                            </div>
+                            <div className={styles.cellProgressBarTrack}>
+                              <div
+                                className={`${styles.cellProgressBarFill} ${styles.calorieProgressFill}`}
+                                style={{ width: `${calPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          '-'
+                        )}
                       </td>
-                      <td>{item.nutrients ? `${item.nutrients.carbs}g` : '-'}</td>
-                      <td>{item.nutrients ? `${item.nutrients.protein}g` : '-'}</td>
-                      <td>{item.nutrients ? `${item.nutrients.fats}g` : '-'}</td>
-                      <td>{item.nutrients ? `${item.nutrients.fiber}g` : '-'}</td>
+
+                      {/* Carbs */}
+                      <td>
+                        {item.nutrients ? (
+                          <div className={styles.cellProgressWrapper}>
+                            <div className={styles.cellValueRow}>
+                              <span className={styles.carbsCell}>
+                                {formatNutrientInt(item.nutrients.carbs)} g
+                              </span>
+                            </div>
+                            <div className={styles.cellProgressBarTrack}>
+                              <div
+                                className={`${styles.cellProgressBarFill} ${styles.carbsProgressFill}`}
+                                style={{ width: `${carbsPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          '-'
+                        )}
+                      </td>
+
+                      {/* Protein */}
+                      <td>
+                        {item.nutrients ? (
+                          <div className={styles.cellProgressWrapper}>
+                            <div className={styles.cellValueRow}>
+                              <span className={styles.proteinCell}>
+                                {formatNutrientInt(item.nutrients.protein)} g
+                              </span>
+                            </div>
+                            <div className={styles.cellProgressBarTrack}>
+                              <div
+                                className={`${styles.cellProgressBarFill} ${styles.proteinProgressFill}`}
+                                style={{ width: `${proteinPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          '-'
+                        )}
+                      </td>
+
+                      {/* Fats */}
+                      <td>
+                        {item.nutrients ? (
+                          <div className={styles.cellProgressWrapper}>
+                            <div className={styles.cellValueRow}>
+                              <span className={styles.fatsCell}>
+                                {formatNutrientInt(item.nutrients.fats)} g
+                              </span>
+                            </div>
+                            <div className={styles.cellProgressBarTrack}>
+                              <div
+                                className={`${styles.cellProgressBarFill} ${styles.fatsProgressFill}`}
+                                style={{ width: `${fatsPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          '-'
+                        )}
+                      </td>
+
+                      {/* Fiber */}
+                      <td>
+                        {item.nutrients ? (
+                          <div className={styles.cellProgressWrapper}>
+                            <div className={styles.cellValueRow}>
+                              <span className={styles.fiberCell}>
+                                {formatNutrientInt(item.nutrients.fiber)} g
+                              </span>
+                            </div>
+                            <div className={styles.cellProgressBarTrack}>
+                              <div
+                                className={`${styles.cellProgressBarFill} ${styles.fiberProgressFill}`}
+                                style={{ width: `${fiberPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          '-'
+                        )}
+                      </td>
                     </tr>
                   )
                 })}

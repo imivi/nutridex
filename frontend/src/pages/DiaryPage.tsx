@@ -5,7 +5,7 @@ import { api } from '../api'
 import { parseNaturalFoodText, replaceFoodDescriptionInText } from '../utils/parser'
 import { getActiveFoodUnderCursor, type ActiveWordSegment } from '../cursorFood'
 import { useAuth } from '../store/authStore'
-import { getTodayString, shiftDateString } from '../utils/date'
+import { getTodayString, shiftDateString, formatFriendlyDate } from '../utils/date'
 import type { DayLogResponse, SyncPayload, Food, WeightRecord, TargetRecord } from '../types'
 import styles from './DiaryPage.module.css'
 
@@ -289,62 +289,111 @@ export function DiaryPage() {
         ).toFixed(1)
       : null
 
+  const todayStr = getTodayString()
+  const yesterdayStr = shiftDateString(todayStr, -1)
+  const tomorrowStr = shiftDateString(todayStr, 1)
+
+  const isToday = selectedDay === todayStr
+  const isYesterday = selectedDay === yesterdayStr
+  const isTomorrow = selectedDay === tomorrowStr
+
   return (
     <div className={styles.pageContainer}>
       {/* Date Picker Header with Prev/Next Controls & Daily Weight Logging */}
       <div className={styles.topBar}>
-        <div className={styles.daySelector}>
-          <button
-            type="button"
-            className={styles.dayNavBtn}
-            onClick={handlePrevDay}
-            aria-label="Previous day"
-            title="Previous day"
-          >
-            <svg
-              className={styles.navIcon}
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              width="18"
-              height="18"
+        <div className={styles.daySelectorWrapper}>
+          <div className={styles.dayPickerCard}>
+            <button
+              type="button"
+              className={styles.dayNavBtn}
+              onClick={handlePrevDay}
+              aria-label="Previous day"
+              title="Previous day"
             >
-              <path
-                fillRule="evenodd"
-                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                clipRule="evenodd"
+              <svg
+                className={styles.navIcon}
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                width="18"
+                height="18"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </button>
+
+            <div className={styles.dateDisplayWrapper}>
+              <svg
+                className={styles.calendarIcon}
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+                  clipRule="evenodd"
+                />
+              </svg>
+
+              <span className={styles.dateLabel}>{formatFriendlyDate(selectedDay)}</span>
+
+              <div className={styles.badgeSlot}>
+                {isToday && <span className={styles.todayBadge}>Today</span>}
+                {isYesterday && <span className={styles.relBadge}>Yesterday</span>}
+                {isTomorrow && <span className={styles.relBadge}>Tomorrow</span>}
+              </div>
+
+              {/* Native Date Input Overlay */}
+              <input
+                id="day"
+                type="date"
+                className={styles.dateInputOverlay}
+                value={selectedDay}
+                onChange={(e) => setSelectedDay(e.target.value)}
+                aria-label="Select date"
+                title="Click to choose a date"
               />
-            </svg>
-          </button>
+            </div>
 
-          <input
-            id="day"
-            type="date"
-            className={styles.dateInput}
-            value={selectedDay}
-            onChange={(e) => setSelectedDay(e.target.value)}
-          />
-
-          <button
-            type="button"
-            className={styles.dayNavBtn}
-            onClick={handleNextDay}
-            aria-label="Next day"
-            title="Next day"
-          >
-            <svg
-              className={styles.navIcon}
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              width="18"
-              height="18"
+            <button
+              type="button"
+              className={styles.dayNavBtn}
+              onClick={handleNextDay}
+              aria-label="Next day"
+              title="Next day"
             >
-              <path
-                fillRule="evenodd"
-                d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </button>
+              <svg
+                className={styles.navIcon}
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                width="18"
+                height="18"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </button>
+          </div>
+
+          {!isToday && (
+            <button
+              type="button"
+              className={styles.jumpTodayBtn}
+              onClick={() => setSelectedDay(todayStr)}
+              title="Jump to today"
+            >
+              Jump to Today
+            </button>
+          )}
         </div>
 
         {/* Daily Weight Section */}

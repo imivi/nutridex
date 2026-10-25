@@ -55,3 +55,17 @@ export function addDays(dateInput: string | Date, daysDelta: number): Date {
   return d
 }
 
+/**
+ * Formats a 'YYYY-MM-DD' date string into a friendly, readable format (e.g. 'Sun, Oct 25, 2026').
+ */
+export function formatFriendlyDate(dateStr: string): string {
+  const d = parseDateString(dateStr)
+  return d.toLocaleDateString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
+

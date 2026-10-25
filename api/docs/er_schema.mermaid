@@ -1,0 +1,73 @@
+erDiagram
+    user ||--o{ food : "creates (user_id)"
+    user ||--o{ logged_foods : "writes (user_id)"
+    user ||--o{ logged_food : "logs (user_id)"
+    user ||--o| target : "configures (user_id)"
+    user ||--o{ weight : "records (user_id)"
+    food ||--o{ logged_food : "referenced by (food_id)"
+    logged_foods ||--o{ logged_food : "groups by (user_id, day)"
+
+    user {
+        INTEGER id PK
+        TEXT username UK
+        TEXT password_hash
+        INTEGER is_admin
+        TEXT created_at
+        TEXT modified_at
+    }
+
+    food {
+        INTEGER id PK
+        TEXT description
+        REAL calories_100g
+        REAL carbs_100g
+        REAL protein_100g
+        REAL fats_100g
+        REAL fiber_100g
+        TEXT created_at
+        TEXT modified_at
+        INTEGER user_id FK "Nullable: NULL for global seed foods"
+    }
+
+    logged_foods {
+        INTEGER id PK
+        TEXT day "Format YYYY-MM-DD"
+        TEXT raw_text "Natural language input"
+        TEXT created_at
+        TEXT modified_at
+        INTEGER user_id FK "UK(user_id, day)"
+    }
+
+    logged_food {
+        INTEGER id PK
+        TEXT day "Format YYYY-MM-DD"
+        INTEGER food_id FK "Nullable: matched food item"
+        TEXT raw_description "Nullable: fallback raw description"
+        REAL grams "Logged portion weight"
+        INTEGER user_id FK
+    }
+
+    weight {
+        INTEGER id PK
+        TEXT day "Format YYYY-MM-DD"
+        REAL weight_kg "Logged weight measurement"
+        TEXT created_at
+        INTEGER user_id FK
+    }
+
+    target {
+        INTEGER id PK
+        REAL calories "Nullable"
+        REAL protein "Nullable"
+        REAL carbs "Nullable"
+        REAL fats "Nullable"
+        REAL fiber "Nullable"
+        TEXT created_at
+        TEXT modified_at
+        INTEGER user_id FK "UK: 1-to-1 with user"
+    }
+
+    food_fts {
+        TEXT description "Full-text search index (FTS5 trigram)"
+        INTEGER rowid FK "Synced to food.id via triggers"
+    }

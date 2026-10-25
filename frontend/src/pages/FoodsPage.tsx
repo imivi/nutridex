@@ -14,8 +14,10 @@ export function FoodsPage() {
   const [carbs, setCarbs] = useState('')
   const [fats, setFats] = useState('')
   const [fiber, setFiber] = useState('')
-  const [showAddForm, setShowAddForm] = useState(false)
+  const [editingFoodId, setEditingFoodId] = useState<number | null>(null)
+  const [isModalOpen, setIsModalOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const { data: foods, isLoading } = useQuery<Food[]>({
     queryKey: ['foods'],
@@ -26,8 +28,37 @@ export function FoodsPage() {
     enabled: !!user,
   })
 
-  const addFoodMutation = useMutation({
-    mutationFn: async (newFood: {
+  const closeModal = () => {
+    setIsModalOpen(false)
+    setEditingFoodId(null)
+    setDescription('')
+    setCalories('')
+    setProtein('')
+    setCarbs('')
+    setFats('')
+    setFiber('')
+    setErrorMessage(null)
+  }
+
+  const openAddModal = () => {
+    closeModal()
+    setIsModalOpen(true)
+  }
+
+  const openEditModal = (food: Food) => {
+    setEditingFoodId(food.id)
+    setDescription(food.description)
+    setCalories(String(food.calories_100g))
+    setProtein(String(food.protein_100g))
+    setCarbs(String(food.carbs_100g))
+    setFats(String(food.fats_100g))
+    setFiber(String(food.fiber_100g))
+    setErrorMessage(null)
+    setIsModalOpen(true)
+  }
+
+  const saveFoodMutation = useMutation({
+    mutationFn: async (foodPayload: {
       description: string;
       calories_100g: number;
       protein_100g: number;
@@ -35,18 +66,23 @@ export function FoodsPage() {
       fats_100g: number;
       fiber_100g: number;
     }) => {
-      const res = await api.post<Food>('/foods', newFood)
-      return res.data
+      if (editingFoodId) {
+        const res = await api.put<Food>(`/foods/${editingFoodId}`, foodPayload)
+        return res.data
+      } else {
+        const res = await api.post<Food>('/foods', foodPayload)
+        return res.data
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['foods'] })
-      setShowAddForm(false)
-      setDescription('')
-      setCalories('')
-      setProtein('')
-      setCarbs('')
-      setFats('')
-      setFiber('')
+      queryClient.invalidateQueries({ queryKey: ['dayLog'] })
+      closeModal()
+    },
+    onError: (err: any) => {
+      setErrorMessage(
+        err.response?.data?.detail || err.message || 'Failed to save food'
+      )
     },
   })
 
@@ -54,7 +90,7 @@ export function FoodsPage() {
     e.preventDefault()
     if (!description || !calories) return
 
-    addFoodMutation.mutate({
+    saveFoodMutation.mutate({
       description,
       calories_100g: parseFloat(calories) || 0,
       protein_100g: parseFloat(protein) || 0,
@@ -87,93 +123,11 @@ export function FoodsPage() {
         <button
           type="button"
           className={styles.addBtn}
-          onClick={() => setShowAddForm(!showAddForm)}
+          onClick={openAddModal}
         >
-          {showAddForm ? 'Cancel' : '+ Add Custom Food'}
+          + Add Custom Food
         </button>
       </div>
-
-      {showAddForm && (
-        <form onSubmit={handleSubmit} className={styles.addForm}>
-          <h3 className={styles.formTitle}>Add New Food (per 100g)</h3>
-          <div className={styles.formGrid}>
-            <div className={styles.fieldGroup}>
-              <label htmlFor="description">Description / Name</label>
-              <input
-                id="description"
-                type="text"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="e.g. Oatmeal"
-                required
-              />
-            </div>
-            <div className={styles.fieldGroup}>
-              <label htmlFor="calories">Calories (kcal)</label>
-              <input
-                id="calories"
-                type="number"
-                step="0.1"
-                value={calories}
-                onChange={(e) => setCalories(e.target.value)}
-                placeholder="389"
-                required
-              />
-            </div>
-            <div className={styles.fieldGroup}>
-              <label htmlFor="protein">Protein (g)</label>
-              <input
-                id="protein"
-                type="number"
-                step="0.1"
-                value={protein}
-                onChange={(e) => setProtein(e.target.value)}
-                placeholder="16.9"
-              />
-            </div>
-            <div className={styles.fieldGroup}>
-              <label htmlFor="carbs">Carbs (g)</label>
-              <input
-                id="carbs"
-                type="number"
-                step="0.1"
-                value={carbs}
-                onChange={(e) => setCarbs(e.target.value)}
-                placeholder="66.3"
-              />
-            </div>
-            <div className={styles.fieldGroup}>
-              <label htmlFor="fats">Fats (g)</label>
-              <input
-                id="fats"
-                type="number"
-                step="0.1"
-                value={fats}
-                onChange={(e) => setFats(e.target.value)}
-                placeholder="6.9"
-              />
-            </div>
-            <div className={styles.fieldGroup}>
-              <label htmlFor="fiber">Fiber (g)</label>
-              <input
-                id="fiber"
-                type="number"
-                step="0.1"
-                value={fiber}
-                onChange={(e) => setFiber(e.target.value)}
-                placeholder="10.6"
-              />
-            </div>
-          </div>
-          <button
-            type="submit"
-            className={styles.submitBtn}
-            disabled={addFoodMutation.isPending}
-          >
-            {addFoodMutation.isPending ? 'Saving...' : 'Save Food'}
-          </button>
-        </form>
-      )}
 
       <div className={styles.searchBar}>
         <input
@@ -199,12 +153,13 @@ export function FoodsPage() {
                 <th>Fats</th>
                 <th>Fiber</th>
                 <th>Source</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filteredFoods.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className={styles.emptyCell}>
+                  <td colSpan={8} className={styles.emptyCell}>
                     No foods found.
                   </td>
                 </tr>
@@ -226,11 +181,147 @@ export function FoodsPage() {
                         {f.user_id ? 'Custom' : 'Default'}
                       </span>
                     </td>
+                    <td>
+                      <button
+                        type="button"
+                        className={styles.editBtn}
+                        onClick={() => openEditModal(f)}
+                      >
+                        Edit
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Modal Dialog for Add/Update Food */}
+      {isModalOpen && (
+        <div className={styles.modalOverlay} onClick={closeModal}>
+          <div
+            className={styles.modalContent}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+          >
+            <div className={styles.modalHeader}>
+              <h3 id="modal-title" className={styles.modalTitle}>
+                {editingFoodId ? 'Update Food' : 'Add New Food'}
+              </h3>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={closeModal}
+                aria-label="Close dialog"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className={styles.modalSubtitle}>Nutrient values per 100g serving</p>
+
+            {errorMessage && (
+              <div className={styles.errorAlert}>{errorMessage}</div>
+            )}
+
+            <form onSubmit={handleSubmit} className={styles.modalForm}>
+              <div className={styles.formGrid}>
+                <div className={`${styles.fieldGroup} ${styles.fullWidth}`}>
+                  <label htmlFor="description">Description / Food Name</label>
+                  <input
+                    id="description"
+                    type="text"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="e.g. Oatmeal"
+                    required
+                    autoFocus
+                  />
+                </div>
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="calories">Calories (kcal)</label>
+                  <input
+                    id="calories"
+                    type="number"
+                    step="0.1"
+                    value={calories}
+                    onChange={(e) => setCalories(e.target.value)}
+                    placeholder="389"
+                    required
+                  />
+                </div>
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="protein">Protein (g)</label>
+                  <input
+                    id="protein"
+                    type="number"
+                    step="0.1"
+                    value={protein}
+                    onChange={(e) => setProtein(e.target.value)}
+                    placeholder="16.9"
+                  />
+                </div>
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="carbs">Carbs (g)</label>
+                  <input
+                    id="carbs"
+                    type="number"
+                    step="0.1"
+                    value={carbs}
+                    onChange={(e) => setCarbs(e.target.value)}
+                    placeholder="66.3"
+                  />
+                </div>
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="fats">Fats (g)</label>
+                  <input
+                    id="fats"
+                    type="number"
+                    step="0.1"
+                    value={fats}
+                    onChange={(e) => setFats(e.target.value)}
+                    placeholder="6.9"
+                  />
+                </div>
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="fiber">Fiber (g)</label>
+                  <input
+                    id="fiber"
+                    type="number"
+                    step="0.1"
+                    value={fiber}
+                    onChange={(e) => setFiber(e.target.value)}
+                    placeholder="10.6"
+                  />
+                </div>
+              </div>
+
+              <div className={styles.modalFooter}>
+                <button
+                  type="button"
+                  className={styles.cancelBtn}
+                  onClick={closeModal}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className={styles.submitBtn}
+                  disabled={saveFoodMutation.isPending}
+                >
+                  {saveFoodMutation.isPending
+                    ? 'Saving...'
+                    : editingFoodId
+                    ? 'Update Food'
+                    : 'Save Food'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

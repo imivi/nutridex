@@ -25,6 +25,15 @@ class FoodCreate(BaseModel):
     fiber_100g: float
 
 
+class FoodUpdate(BaseModel):
+    description: Optional[str] = None
+    calories_100g: Optional[float] = None
+    carbs_100g: Optional[float] = None
+    protein_100g: Optional[float] = None
+    fats_100g: Optional[float] = None
+    fiber_100g: Optional[float] = None
+
+
 class FoodResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

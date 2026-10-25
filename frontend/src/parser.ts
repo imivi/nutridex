@@ -1,5 +1,6 @@
 import { parseIngredient } from 'parse-ingredient'
 import type { ParsedItemInput } from './types'
+import { findFuzzyFoodMatch } from './fuzzy'
 
 export function parseNaturalFoodText(text: string): ParsedItemInput[] {
   if (!text || !text.trim()) {
@@ -33,11 +34,15 @@ export function parseNaturalFoodText(text: string): ParsedItemInput[] {
           grams = grams * 453.592
         }
 
-        const description = (item.description || '').replace(/^of\s+/i, '').trim()
+        const rawDesc = (item.description || '').replace(/^of\s+/i, '').trim()
 
-        if (description && grams > 0) {
+        if (rawDesc && grams > 0) {
+          // Perform client-side fuzzy match against local food catalog
+          const matchedFood = findFuzzyFoodMatch(rawDesc)
+
           parsedItems.push({
-            description,
+            description: rawDesc,
+            food_id: matchedFood ? matchedFood.id : null,
             grams: Math.round(grams * 10) / 10,
           })
         }

@@ -6,7 +6,7 @@ from schemas import (
     NutrientBreakdown,
     ParsedFoodItemInput,
 )
-from services.food_service import find_food_by_description, get_food_by_id
+from services.food_service import fuzzy_find_food, get_food_by_id
 
 
 def get_raw_logged_foods(
@@ -127,7 +127,7 @@ def sync_day_logged_foods(
         for item in items:
             food_id = item.food_id
             if food_id is None and item.description:
-                matched = find_food_by_description(db, item.description, user_id)
+                matched = fuzzy_find_food(db, item.description, user_id)
                 if matched:
                     food_id = matched["id"]
 

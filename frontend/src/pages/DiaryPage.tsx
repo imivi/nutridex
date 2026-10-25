@@ -278,52 +278,51 @@ export function DiaryPage() {
       </div>
 
       {/* 1. Daily Summary (Total Calories & Macros) ABOVE Textarea */}
-      <section className={styles.summaryCard}>
+      <section className={styles.summarySection}>
         <div className={styles.summaryHeader}>
           <h2 className={styles.cardTitle}>Daily Summary</h2>
-          <span className={styles.cardSubtitle}>Total calories & macronutrients</span>
         </div>
 
         <div className={styles.macroSummary}>
           <div className={`${styles.macroBox} ${styles.macroHighlight}`}>
-            <div className={styles.macroLabel}>Total Calories</div>
-            <div className={styles.macroVal}>
+            <span className={styles.macroLabel}>Total Calories</span>
+            <span className={styles.macroVal}>
               {totalNutrients.calories.toFixed(1)} <span className={styles.unit}>kcal</span>
-            </div>
+            </span>
           </div>
 
           <div className={styles.macroBox}>
-            <div className={styles.macroLabel}>Protein</div>
-            <div className={styles.macroValSmall}>
+            <span className={styles.macroLabel}>Protein</span>
+            <span className={styles.macroValSmall}>
               {totalNutrients.protein.toFixed(1)}g
-            </div>
+            </span>
           </div>
 
           <div className={styles.macroBox}>
-            <div className={styles.macroLabel}>Carbs</div>
-            <div className={styles.macroValSmall}>
+            <span className={styles.macroLabel}>Carbs</span>
+            <span className={styles.macroValSmall}>
               {totalNutrients.carbs.toFixed(1)}g
-            </div>
+            </span>
           </div>
 
           <div className={styles.macroBox}>
-            <div className={styles.macroLabel}>Fats</div>
-            <div className={styles.macroValSmall}>
+            <span className={styles.macroLabel}>Fats</span>
+            <span className={styles.macroValSmall}>
               {totalNutrients.fats.toFixed(1)}g
-            </div>
+            </span>
           </div>
 
           <div className={styles.macroBox}>
-            <div className={styles.macroLabel}>Fiber</div>
-            <div className={styles.macroValSmall}>
+            <span className={styles.macroLabel}>Fiber</span>
+            <span className={styles.macroValSmall}>
               {totalNutrients.fiber.toFixed(1)}g
-            </div>
+            </span>
           </div>
         </div>
       </section>
 
       {/* 2. Textarea with Highlight Backdrop & Cursor Fuzzy Suggestions */}
-      <section className={styles.card}>
+      <section className={styles.diarySection}>
         <div className={styles.diaryHeader}>
           <h2 className={styles.cardTitle}>Food Diary</h2>
           <div className={styles.syncIndicator}>
@@ -402,10 +401,9 @@ export function DiaryPage() {
       </section>
 
       {/* 3. Nutrient Breakdown Table BELOW Textarea */}
-      <section className={styles.card}>
+      <section className={styles.breakdownSection}>
         <div className={styles.tableHeaderArea}>
           <h3 className={styles.cardTitle}>Item Breakdown</h3>
-          <span className={styles.cardSubtitle}>Detailed nutrients per logged item</span>
         </div>
 
         {!dayData?.items || dayData.items.length === 0 ? (

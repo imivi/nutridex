@@ -2,15 +2,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 1.25rem;
+  padding-bottom: 1.5rem;
   margin-bottom: 2rem;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .titleArea {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 2.25rem;
 }
 
 .titleArea a {
@@ -18,15 +18,15 @@
 }
 
 .titleArea h1 {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: #0f172a;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .navLinks {
   display: flex;
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
 .navLink {
@@ -34,60 +34,52 @@
   text-decoration: none;
   font-weight: 500;
   font-size: 0.925rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 5px;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
   transition: all 0.15s ease;
 }
 
 .navLink:hover {
   color: #0f172a;
-  background: #f1f5f9;
 }
 
 .navLinkActive {
   color: #0284c7;
   font-weight: 600;
-  background: #f0f9ff;
+  border-bottom-color: #0284c7;
 }
 
 .userBar {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .badge {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  padding: 0.35rem 0.85rem;
-  border-radius: 6px;
   font-size: 0.85rem;
   font-weight: 500;
-  color: #334155;
+  color: #64748b;
 }
 
 .logoutBtn {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #475569;
-  padding: 0.35rem 0.85rem;
-  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  padding: 0.3rem 0.5rem;
   font-size: 0.85rem;
   font-weight: 500;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease;
 }
 
 .logoutBtn:hover {
-  background: #f8fafc;
   color: #0f172a;
-  border-color: #94a3b8;
 }
 
 .loginBtn {
   background: #0284c7;
   color: #ffffff;
   border: none;
-  padding: 0.4rem 0.95rem;
+  padding: 0.45rem 1rem;
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 500;
@@ -98,4 +90,3 @@
 .loginBtn:hover {
   background: #0369a1;
 }
-

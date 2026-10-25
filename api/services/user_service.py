@@ -15,7 +15,7 @@ def check_password(password: str, hashed_password: str) -> bool:
 def get_user_by_username(db: sqlite3.Connection, username: str) -> Optional[dict]:
     cursor = db.cursor()
     cursor.execute(
-        "SELECT id, username, password_hash, created_at, modified_at FROM user WHERE username = ?",
+        "SELECT id, username, password_hash, is_admin, created_at, modified_at FROM user WHERE username = ?",
         (username,),
     )
     row = cursor.fetchone()
@@ -27,7 +27,7 @@ def get_user_by_username(db: sqlite3.Connection, username: str) -> Optional[dict
 def get_user_by_id(db: sqlite3.Connection, user_id: int) -> Optional[dict]:
     cursor = db.cursor()
     cursor.execute(
-        "SELECT id, username, password_hash, created_at, modified_at FROM user WHERE id = ?",
+        "SELECT id, username, password_hash, is_admin, created_at, modified_at FROM user WHERE id = ?",
         (user_id,),
     )
     row = cursor.fetchone()
@@ -36,12 +36,14 @@ def get_user_by_id(db: sqlite3.Connection, user_id: int) -> Optional[dict]:
     return dict(row)
 
 
-def create_user(db: sqlite3.Connection, username: str, password: str) -> dict:
+def create_user(
+    db: sqlite3.Connection, username: str, password: str, is_admin: int = 0
+) -> dict:
     password_hash = hash_password(password)
     cursor = db.cursor()
     cursor.execute(
-        "INSERT INTO user (username, password_hash) VALUES (?, ?)",
-        (username, password_hash),
+        "INSERT INTO user (username, password_hash, is_admin) VALUES (?, ?, ?)",
+        (username, password_hash, is_admin),
     )
     db.commit()
     user_id = cursor.lastrowid

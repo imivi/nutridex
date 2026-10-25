@@ -1,12 +1,13 @@
 -- Default seed data for Nutridex SQLite database
 -- Re-runnable without duplicate key errors
 
--- Default test user: admin / password123
-INSERT OR IGNORE INTO user (id, username, password_hash)
+-- Default test user: admin / password123 (with is_admin = 1)
+INSERT OR IGNORE INTO user (id, username, password_hash, is_admin)
 VALUES (
     1,
     'admin',
-    '$2b$12$HQrLtP679hLDnGB/Np2bLe7KhSPdm5NQnyWGDO0LfV1YkuB7wYZY.'
+    '$2b$12$HQrLtP679hLDnGB/Np2bLe7KhSPdm5NQnyWGDO0LfV1YkuB7wYZY.',
+    1
 );
 
 -- Common default food reference items (calories, carbs, protein, fats, fiber per 100g)

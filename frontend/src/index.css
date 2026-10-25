@@ -1,14 +1,14 @@
 :root {
-  --bg-primary: #f8fafc;
+  --bg-primary: #ffffff;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
+  --bg-subtle: #f8fafc;
   --text-main: #0f172a;
   --text-muted: #64748b;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border: #f1f5f9;
+  --border-strong: #e2e8f0;
   --primary: #0284c7;
   --primary-hover: #0369a1;
-  --primary-subtle: #e0f2fe;
+  --primary-subtle: #f0f9ff;
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -19,8 +19,8 @@
 }
 
 html, body {
-  background-color: var(--bg-primary);
-  color: var(--text-main);
+  background-color: #ffffff;
+  color: #0f172a;
   font-family: var(--font-family);
   min-height: 100vh;
   line-height: 1.5;

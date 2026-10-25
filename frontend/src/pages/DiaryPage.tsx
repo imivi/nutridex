@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Link } from 'wouter'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api'
@@ -40,7 +40,8 @@ export function DiaryPage() {
 
   // Cursor-aware fuzzy suggestions state
   const [activeSegment, setActiveSegment] = useState<ActiveWordSegment | null>(null)
-  const [cursorMatches, setCursorMatches] = useState<Food[]>([])
+  const [isTextareaFocused, setIsTextareaFocused] = useState(false)
+  const [debouncedCandidate, setDebouncedCandidate] = useState('')
 
   // Weight logging state
   const [newWeightInput, setNewWeightInput] = useState('')
@@ -49,7 +50,6 @@ export function DiaryPage() {
   const backdropRef = useRef<HTMLDivElement | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const cursorSearchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Fetch day's log
   const { data: dayData, isLoading: isLoadingDay } = useQuery({
@@ -113,33 +113,49 @@ export function DiaryPage() {
     setLastDayKey(currentDayKey)
     setTextInput(dayData.raw_text || '')
     setActiveSegment(null)
-    setCursorMatches([])
   }
 
-  // Detect food under cursor and query server for fuzzy matches
+  // Active query candidate under cursor
+  const activeCandidate = activeSegment?.foodDescriptionCandidate?.trim() || ''
+
+  // Debounce candidate text changes to prevent spamming queries during fast typing
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedCandidate(activeCandidate)
+    }, activeCandidate ? 150 : 0)
+    return () => clearTimeout(timer)
+  }, [activeCandidate])
+
+  const normalizedCandidate = activeCandidate ? debouncedCandidate.toLowerCase() : ''
+  const isDebouncing = activeCandidate.toLowerCase() !== normalizedCandidate
+
+  // Query and cache suggestions with React Query (cached per unique food query text)
+  const {
+    data: cursorMatches = [],
+    isLoading: isSuggestionsLoading,
+    isFetching: isSuggestionsFetching,
+  } = useQuery<Food[]>({
+    queryKey: ['foodSearch', normalizedCandidate],
+    queryFn: async () => {
+      if (!normalizedCandidate) return []
+      const res = await api.get<Food[]>('/foods/search', {
+        params: { q: normalizedCandidate, limit: 5 },
+      })
+      return res.data
+    },
+    enabled: isTextareaFocused && normalizedCandidate.length > 0,
+    staleTime: 5 * 60 * 1000, // Keep fresh for 5 mins to avoid refetching identical queries
+    gcTime: 15 * 60 * 1000, // Retain in memory cache for 15 mins
+  })
+
+  const isSearchingSuggestions =
+    (isSuggestionsLoading || isSuggestionsFetching || isDebouncing) &&
+    activeCandidate.length > 0
+
+  // Detect food under cursor
   const updateCursorMatches = (text: string, pos: number) => {
     const segment = getActiveFoodUnderCursor(text, pos)
     setActiveSegment(segment)
-
-    if (cursorSearchTimeoutRef.current) {
-      clearTimeout(cursorSearchTimeoutRef.current)
-    }
-
-    if (segment && segment.foodDescriptionCandidate && segment.foodDescriptionCandidate.trim()) {
-      const candidate = segment.foodDescriptionCandidate.trim()
-      cursorSearchTimeoutRef.current = setTimeout(async () => {
-        try {
-          const res = await api.get<Food[]>('/foods/search', {
-            params: { q: candidate, limit: 5 },
-          })
-          setCursorMatches(res.data)
-        } catch {
-          setCursorMatches([])
-        }
-      }, 150)
-    } else {
-      setCursorMatches([])
-    }
   }
 
   const handleCursorActivity = () => {
@@ -214,6 +230,12 @@ export function DiaryPage() {
 
     setTextInput(updatedText)
     setIsSyncing(true)
+
+    // Pre-populate query cache for the chosen food name
+    queryClient.setQueryData(
+      ['foodSearch', chosenFood.description.trim().toLowerCase()],
+      [chosenFood]
+    )
 
     // Position cursor right after inserted food name
     const newCursorPos = startIndex + chosenFood.description.length
@@ -508,67 +530,92 @@ export function DiaryPage() {
           </div>
         </div>
 
-        {/* Textarea Container with Shadow Highlight Backdrop */}
-        <div className={styles.editorContainer}>
-          <div ref={backdropRef} className={styles.backdrop} aria-hidden="true">
-            {activeSegment && activeSegment.startIndex >= 0 ? (
-              <>
-                <span>{textInput.slice(0, activeSegment.startIndex)}</span>
-                <mark className={styles.activeFoodMark}>
-                  {textInput.slice(activeSegment.startIndex, activeSegment.endIndex)}
-                </mark>
-                <span>{textInput.slice(activeSegment.endIndex)}</span>
-              </>
-            ) : (
-              <span>{textInput}</span>
-            )}
-          </div>
-
-          <textarea
-            ref={textareaRef}
-            className={styles.textarea}
-            value={textInput}
-            onChange={handleTextChange}
-            onKeyUp={handleCursorActivity}
-            onClick={handleCursorActivity}
-            onFocus={handleCursorActivity}
-            onScroll={handleScroll}
-            placeholder="Type what you ate with weights (e.g. 100g potatoes, 130 grams of pasta, chocolate 12g). Saves automatically after 1s."
-            disabled={isLoadingDay}
-          />
-        </div>
-
-        {/* Live fuzzy matching pill list for current cursor word */}
-        {activeSegment && (
-          <div className={styles.cursorSuggestionsContainer}>
-            <div className={styles.cursorSuggestionsHeader}>
-              <span className={styles.cursorQueryLabel}>
-                Matching food for <strong>&ldquo;{activeSegment.foodDescriptionCandidate}&rdquo;</strong>:
-              </span>
+        <div className={styles.diaryLayout}>
+          {/* Textarea Container with Shadow Highlight Backdrop */}
+          <div className={styles.editorContainer}>
+            <div ref={backdropRef} className={styles.backdrop} aria-hidden="true">
+              {isTextareaFocused && activeSegment && activeSegment.startIndex >= 0 ? (
+                <>
+                  <span>{textInput.slice(0, activeSegment.startIndex)}</span>
+                  <mark className={styles.activeFoodMark}>
+                    {textInput.slice(activeSegment.startIndex, activeSegment.endIndex)}
+                  </mark>
+                  <span>{textInput.slice(activeSegment.endIndex)}</span>
+                </>
+              ) : (
+                <span>{textInput}</span>
+              )}
             </div>
 
-            {cursorMatches.length === 0 ? (
-              <span className={styles.noMatchesText}>
-                No exact or fuzzy match found in catalog. You can add it in Foods tab.
-              </span>
-            ) : (
-              <div className={styles.cursorMatchesList}>
-                {cursorMatches.map((food) => (
-                  <button
-                    key={food.id}
-                    type="button"
-                    className={styles.cursorMatchPill}
-                    onClick={() => handleSelectCursorMatch(food)}
-                    title={`Click to insert ${food.description} (${food.calories_100g} kcal/100g)`}
-                  >
-                    <span className={styles.pillName}>{food.description}</span>
-                    <span className={styles.pillCalories}>{food.calories_100g} kcal/100g</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <textarea
+              ref={textareaRef}
+              className={styles.textarea}
+              value={textInput}
+              onChange={handleTextChange}
+              onKeyUp={handleCursorActivity}
+              onClick={handleCursorActivity}
+              onFocus={() => {
+                setIsTextareaFocused(true)
+                handleCursorActivity()
+              }}
+              onBlur={() => {
+                setIsTextareaFocused(false)
+              }}
+              onScroll={handleScroll}
+              placeholder="Type what you ate with weights (e.g. 100g potatoes, 130 grams of pasta, chocolate 12g). Saves automatically after 1s."
+              disabled={isLoadingDay}
+            />
           </div>
-        )}
+
+          {/* Live fuzzy matching suggestions to the right of the textarea (hidden when textarea is not focused) */}
+          {isTextareaFocused && activeSegment && (
+            <div
+              className={styles.cursorSuggestionsContainer}
+              onMouseDown={(e) => e.preventDefault()}
+            >
+              <div className={styles.cursorSuggestionsHeader}>
+                <span className={styles.cursorQueryLabel}>
+                  Suggestions for <strong>&ldquo;{activeSegment.foodDescriptionCandidate}&rdquo;</strong>:
+                </span>
+              </div>
+
+              {cursorMatches.length === 0 ? (
+                <span className={styles.noMatchesText}>
+                  {isSearchingSuggestions
+                    ? 'Searching catalog...'
+                    : 'No match found in catalog. You can add it in Foods tab.'}
+                </span>
+              ) : (
+                <div className={styles.cursorMatchesList}>
+                  {cursorMatches.map((food, idx) => {
+                    const isBestMatch = idx === 0
+                    return (
+                      <button
+                        key={food.id}
+                        type="button"
+                        className={`${styles.cursorMatchPill} ${isBestMatch ? styles.cursorMatchPillBest : ''}`}
+                        onClick={() => handleSelectCursorMatch(food)}
+                        title={
+                          isBestMatch
+                            ? `Currently selected best match: ${food.description} (${food.calories_100g} kcal/100g)`
+                            : `Click to insert ${food.description} (${food.calories_100g} kcal/100g)`
+                        }
+                      >
+                        <div className={styles.pillLeft}>
+                          <span className={styles.pillName}>{food.description}</span>
+                          {isBestMatch && (
+                            <span className={styles.bestMatchBadge}>✓ Best match</span>
+                          )}
+                        </div>
+                        <span className={styles.pillCalories}>{food.calories_100g} kcal</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* 3. Nutrient Breakdown Table BELOW Textarea */}

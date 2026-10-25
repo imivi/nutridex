@@ -475,11 +475,25 @@
   font-weight: 500;
 }
 
+/* Diary layout with side-by-side editor and live suggestions */
+.diaryLayout {
+  display: flex;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@media (max-width: 768px) {
+  .diaryLayout {
+    flex-direction: column;
+  }
+}
+
 /* Editor container with backdrop highlight */
 .editorContainer {
   position: relative;
-  width: 100%;
-  min-height: 140px;
+  flex: 1;
+  min-width: 0;
+  min-height: 150px;
 }
 
 .backdrop {
@@ -513,7 +527,7 @@
 .textarea {
   position: relative;
   width: 100%;
-  min-height: 140px;
+  min-height: 150px;
   background: transparent;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -556,13 +570,29 @@
   100% { transform: scale(0.9); opacity: 0.5; }
 }
 
-/* Cursor suggestions panel below textarea: clean minimalist strip */
+/* Cursor suggestions panel to the right of the textarea */
 .cursorSuggestionsContainer {
-  margin-top: 0.65rem;
+  width: 280px;
+  flex-shrink: 0;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #16a34a;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.5rem;
   animation: fadeIn 0.15s ease-out;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .cursorSuggestionsContainer {
+    width: 100%;
+    max-height: none;
+  }
 }
 
 @keyframes fadeIn {
@@ -571,8 +601,17 @@
 }
 
 .cursorSuggestionsHeader {
-  font-size: 0.8rem;
+  font-size: 0.775rem;
   color: #64748b;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.35rem;
+}
+
+.cursorQueryLabel {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cursorQueryLabel strong {
@@ -581,22 +620,24 @@
 
 .cursorMatchesList {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .cursorMatchPill {
-  display: inline-flex;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 0.45rem;
-  background: #f8fafc;
+  gap: 0.5rem;
+  background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 6px;
-  padding: 0.25rem 0.6rem;
+  padding: 0.35rem 0.65rem;
   font-size: 0.8rem;
   color: #334155;
   cursor: pointer;
+  text-align: left;
+  width: 100%;
   transition: all 0.15s ease;
 }
 
@@ -606,20 +647,63 @@
   color: #15803d;
 }
 
+.cursorMatchPillBest {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #15803d;
+  box-shadow: 0 1px 2px rgba(22, 163, 74, 0.08);
+}
+
+.cursorMatchPillBest:hover {
+  background: #dcfce7;
+  border-color: #4ade80;
+}
+
+.cursorMatchPillBest .pillCalories {
+  color: #16a34a;
+  font-weight: 500;
+}
+
+.pillLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bestMatchBadge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .pillName {
   font-weight: 500;
   text-transform: capitalize;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pillCalories {
   font-size: 0.725rem;
   color: #94a3b8;
+  white-space: nowrap;
 }
 
 .noMatchesText {
   font-size: 0.775rem;
   color: #94a3b8;
   font-style: italic;
+  padding: 0.5rem 0;
 }
 
 /* Minimal Table: clean border-bottom rules only, no enclosed container box */

@@ -78,6 +78,7 @@ export function FoodsPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['foods', user?.id] })
+      queryClient.invalidateQueries({ queryKey: ['foodSearch'] })
       queryClient.invalidateQueries({ queryKey: ['dayLog'] })
       closeModal()
     },

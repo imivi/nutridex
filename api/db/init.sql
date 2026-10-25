@@ -48,3 +48,16 @@ CREATE TABLE IF NOT EXISTS weight (
     user_id INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS target (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    calories REAL,
+    protein REAL,
+    carbs REAL,
+    fats REAL,
+    fiber REAL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    modified_at TEXT NOT NULL DEFAULT (datetime('now')),
+    user_id INTEGER NOT NULL UNIQUE
+);
+
+

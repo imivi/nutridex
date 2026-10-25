@@ -6,6 +6,7 @@ from routers.user_router import router as user_router
 from routers.food_router import router as food_router
 from routers.logged_food_router import router as logged_food_router
 from routers.weight_router import router as weight_router
+from routers.target_router import router as target_router
 
 
 @asynccontextmanager
@@ -31,6 +32,7 @@ app.include_router(user_router)
 app.include_router(food_router)
 app.include_router(logged_food_router)
 app.include_router(weight_router)
+app.include_router(target_router)
 
 
 @app.get("/")

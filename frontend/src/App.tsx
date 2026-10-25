@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar'
 import { DiaryPage } from './pages/DiaryPage'
 import { FoodsPage } from './pages/FoodsPage'
 import { WeightsPage } from './pages/WeightsPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { AuthPage } from './pages/AuthPage'
 import styles from './App.module.css'
 
@@ -15,6 +16,7 @@ function App() {
           <Route path="/" component={DiaryPage} />
           <Route path="/foods" component={FoodsPage} />
           <Route path="/weights" component={WeightsPage} />
+          <Route path="/settings" component={SettingsPage} />
           <Route path="/login" component={AuthPage} />
           <Route>
             <Redirect to="/" />

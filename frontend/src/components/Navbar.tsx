@@ -38,6 +38,12 @@ export function Navbar() {
           >
             Weights
           </Link>
+          <Link
+            href="/settings"
+            className={`${styles.navLink} ${location === '/settings' ? styles.navLinkActive : ''}`}
+          >
+            Settings
+          </Link>
         </nav>
       </div>
 

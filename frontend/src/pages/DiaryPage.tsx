@@ -6,7 +6,7 @@ import { parseNaturalFoodText } from '../parser'
 import { setFuzzyFoodCatalog, getFuzzyFoodSuggestions } from '../fuzzy'
 import { getActiveFoodUnderCursor, type ActiveWordSegment } from '../cursorFood'
 import { useAuth } from '../store/authStore'
-import type { DayLogResponse, SyncPayload, Food, WeightRecord } from '../types'
+import type { DayLogResponse, SyncPayload, Food, WeightRecord, TargetRecord } from '../types'
 import styles from './DiaryPage.module.css'
 
 function getTodayString(): string {
@@ -111,6 +111,16 @@ export function DiaryPage() {
       addWeightMutation.mutate(val)
     }
   }
+
+  // Fetch daily targets for user
+  const { data: target } = useQuery<TargetRecord>({
+    queryKey: ['targets', user?.id],
+    queryFn: async () => {
+      const res = await api.get<TargetRecord>('/targets')
+      return res.data
+    },
+    enabled: !!user,
+  })
 
   // Synchronize textarea state when day or remote day data changes
   const [lastDayKey, setLastDayKey] = useState<string>('')
@@ -345,43 +355,134 @@ export function DiaryPage() {
         </div>
       </div>
 
-      {/* 1. Daily Summary (Total Calories & Macros) ABOVE Textarea */}
+      {/* 1. Daily Summary (Total Calories & Macros) with Targets */}
       <section className={styles.summaryCard}>
 
         <div className={styles.macroSummary}>
           <div className={`${styles.macroBox} ${styles.macroHighlight}`}>
             <span className={styles.macroLabel}>Total Calories</span>
             <span className={styles.macroVal}>
-              {formatNutrientInt(totalNutrients.calories)} <span className={styles.unit}>kcal</span>
+              {formatNutrientInt(totalNutrients.calories)}
+              <span className={styles.unit}> kcal</span>
+              {target?.calories ? (
+                <span className={styles.targetSubtext}>
+                  {' '}/ {formatNutrientInt(target.calories)}
+                </span>
+              ) : null}
             </span>
+            {target?.calories ? (
+              <div className={styles.macroProgressBarTrack}>
+                <div
+                  className={styles.macroProgressBarFill}
+                  style={{
+                    width: `${Math.min(
+                      Math.round((totalNutrients.calories / target.calories) * 100),
+                      100
+                    )}%`,
+                  }}
+                />
+              </div>
+            ) : null}
           </div>
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Carbs</span>
             <span className={`${styles.macroValSmall} ${styles.carbsColor}`}>
-              {formatNutrientInt(totalNutrients.carbs)} g
+              {formatNutrientInt(totalNutrients.carbs)}g
+              {target?.carbs ? (
+                <span className={styles.targetSubtext}>
+                  {' '}/ {formatNutrientInt(target.carbs)}
+                </span>
+              ) : null}
             </span>
+            {target?.carbs ? (
+              <div className={styles.macroProgressBarTrack}>
+                <div
+                  className={`${styles.macroProgressBarFill} ${styles.carbsBarFill}`}
+                  style={{
+                    width: `${Math.min(
+                      Math.round((totalNutrients.carbs / target.carbs) * 100),
+                      100
+                    )}%`,
+                  }}
+                />
+              </div>
+            ) : null}
           </div>
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Protein</span>
             <span className={`${styles.macroValSmall} ${styles.proteinColor}`}>
-              {formatNutrientInt(totalNutrients.protein)} g
+              {formatNutrientInt(totalNutrients.protein)}g
+              {target?.protein ? (
+                <span className={styles.targetSubtext}>
+                  {' '}/ {formatNutrientInt(target.protein)}
+                </span>
+              ) : null}
             </span>
+            {target?.protein ? (
+              <div className={styles.macroProgressBarTrack}>
+                <div
+                  className={`${styles.macroProgressBarFill} ${styles.proteinBarFill}`}
+                  style={{
+                    width: `${Math.min(
+                      Math.round((totalNutrients.protein / target.protein) * 100),
+                      100
+                    )}%`,
+                  }}
+                />
+              </div>
+            ) : null}
           </div>
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Fats</span>
             <span className={`${styles.macroValSmall} ${styles.fatsColor}`}>
-              {formatNutrientInt(totalNutrients.fats)} g
+              {formatNutrientInt(totalNutrients.fats)}g
+              {target?.fats ? (
+                <span className={styles.targetSubtext}>
+                  {' '}/ {formatNutrientInt(target.fats)}
+                </span>
+              ) : null}
             </span>
+            {target?.fats ? (
+              <div className={styles.macroProgressBarTrack}>
+                <div
+                  className={`${styles.macroProgressBarFill} ${styles.fatsBarFill}`}
+                  style={{
+                    width: `${Math.min(
+                      Math.round((totalNutrients.fats / target.fats) * 100),
+                      100
+                    )}%`,
+                  }}
+                />
+              </div>
+            ) : null}
           </div>
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Fiber</span>
             <span className={`${styles.macroValSmall} ${styles.fiberColor}`}>
-              {formatNutrientInt(totalNutrients.fiber)} g
+              {formatNutrientInt(totalNutrients.fiber)}g
+              {target?.fiber ? (
+                <span className={styles.targetSubtext}>
+                  {' '}/ {formatNutrientInt(target.fiber)}
+                </span>
+              ) : null}
             </span>
+            {target?.fiber ? (
+              <div className={styles.macroProgressBarTrack}>
+                <div
+                  className={`${styles.macroProgressBarFill} ${styles.fiberBarFill}`}
+                  style={{
+                    width: `${Math.min(
+                      Math.round((totalNutrients.fiber / target.fiber) * 100),
+                      100
+                    )}%`,
+                  }}
+                />
+              </div>
+            ) : null}
           </div>
         </div>
       </section>

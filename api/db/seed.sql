@@ -89,5 +89,13 @@ VALUES
     (31, date('now'), 78.5, date('now') || ' 08:15:00', 2),
     (32, date('now'), 78.9, date('now') || ' 20:30:00', 2);
 
+-- Default daily nutrition targets (calories, protein, carbs, fats, fiber per day)
+INSERT OR IGNORE INTO target (id, user_id, calories, protein, carbs, fats, fiber)
+VALUES
+    (1, 1, 2000.0, 150.0, 200.0, 65.0, 30.0),
+    (2, 2, 2100.0, 160.0, 220.0, 65.0, 32.0),
+    (3, 3, 1800.0, 130.0, 180.0, 55.0, 25.0);
+
+
 
 

@@ -100,3 +100,26 @@ class WeightResponse(BaseModel):
     created_at: str
     user_id: int
 
+
+class TargetUpdate(BaseModel):
+    calories: Optional[float] = None
+    protein: Optional[float] = None
+    carbs: Optional[float] = None
+    fats: Optional[float] = None
+    fiber: Optional[float] = None
+
+
+class TargetResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: Optional[int] = None
+    user_id: int
+    calories: Optional[float] = None
+    protein: Optional[float] = None
+    carbs: Optional[float] = None
+    fats: Optional[float] = None
+    fiber: Optional[float] = None
+    created_at: Optional[str] = None
+    modified_at: Optional[str] = None
+
+

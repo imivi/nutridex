@@ -63,3 +63,16 @@ export interface WeightRecord {
   user_id: number;
 }
 
+export interface TargetRecord {
+  id?: number | null;
+  user_id: number;
+  calories?: number | null;
+  protein?: number | null;
+  carbs?: number | null;
+  fats?: number | null;
+  fiber?: number | null;
+  created_at?: string | null;
+  modified_at?: string | null;
+}
+
+

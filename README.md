@@ -22,13 +22,14 @@ The frontend uses axios and react query (tanstack query).
 
 ### Database schema
 
-Tables: user, food, logged_foods, logged_food, weight.
+Tables: user, food, logged_foods, logged_food, weight, target.
 
 - **user** columns: id, username, password_hash, is_admin, created_at, modified_at
 - **food** columns: id, description, calories_100g, carbs_100g, protein_100g, fats_100g, fiber_100g, created_at, modified_at, user_id
 - **logged_foods**: day, raw_text, created_at, modified_at, user_id
 - **logged_food**: day, food_id?, grams, user_id
 - **weight**: id, day, weight_kg, created_at, user_id
+- **target**: id, calories?, protein?, carbs?, fats?, fiber?, created_at, modified_at, user_id
 
 - fields with '?' are nullable
 - Days are stored as strings (TEXT) as YYYY-MM-DD format.

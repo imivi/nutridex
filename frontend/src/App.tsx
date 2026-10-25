@@ -1,6 +1,7 @@
 import { Route, Switch, Redirect } from 'wouter'
 import { Navbar } from './components/Navbar'
 import { DiaryPage } from './pages/DiaryPage'
+import { StatsPage } from './pages/StatsPage'
 import { FoodsPage } from './pages/FoodsPage'
 import { WeightsPage } from './pages/WeightsPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -14,6 +15,7 @@ function App() {
       <main>
         <Switch>
           <Route path="/" component={DiaryPage} />
+          <Route path="/stats" component={StatsPage} />
           <Route path="/foods" component={FoodsPage} />
           <Route path="/weights" component={WeightsPage} />
           <Route path="/settings" component={SettingsPage} />

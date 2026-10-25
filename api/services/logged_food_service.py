@@ -1,6 +1,8 @@
 import sqlite3
 from typing import Optional
+from datetime import datetime, timedelta
 from schemas import (
+    DailyNutrientStat,
     DayLogResponse,
     FoodResponse,
     LoggedFoodItemResponse,
@@ -167,4 +169,68 @@ def sync_day_logged_foods(
         raise
 
     return get_day_summary(db, user_id, day)
+
+
+def get_daily_stats_range(
+    db: sqlite3.Connection, user_id: int, start_day: str, end_day: str
+) -> list[DailyNutrientStat]:
+    cursor = db.cursor()
+    cursor.execute(
+        """
+        SELECT lf.day,
+               ROUND(COALESCE(SUM(f.calories_100g * (lf.grams / 100.0)), 0), 1) as calories,
+               ROUND(COALESCE(SUM(f.carbs_100g * (lf.grams / 100.0)), 0), 1) as carbs,
+               ROUND(COALESCE(SUM(f.protein_100g * (lf.grams / 100.0)), 0), 1) as protein,
+               ROUND(COALESCE(SUM(f.fats_100g * (lf.grams / 100.0)), 0), 1) as fats,
+               ROUND(COALESCE(SUM(f.fiber_100g * (lf.grams / 100.0)), 0), 1) as fiber
+        FROM logged_food lf
+        LEFT JOIN food f ON lf.food_id = f.id
+        WHERE lf.user_id = ? AND lf.day >= ? AND lf.day <= ?
+        GROUP BY lf.day
+        ORDER BY lf.day ASC
+        """,
+        (user_id, start_day, end_day),
+    )
+    rows = cursor.fetchall()
+    results_by_day = {r["day"]: dict(r) for r in rows}
+
+    try:
+        start_date = datetime.strptime(start_day, "%Y-%m-%d").date()
+        end_date = datetime.strptime(end_day, "%Y-%m-%d").date()
+    except ValueError:
+        return []
+
+    stats: list[DailyNutrientStat] = []
+    current = start_date
+    while current <= end_date:
+        d_str = current.strftime("%Y-%m-%d")
+        r = results_by_day.get(d_str)
+        if r:
+            stats.append(
+                DailyNutrientStat(
+                    day=d_str,
+                    calories=float(r["calories"]),
+                    carbs=float(r["carbs"]),
+                    protein=float(r["protein"]),
+                    fats=float(r["fats"]),
+                    fiber=float(r["fiber"]),
+                    has_log=True,
+                )
+            )
+        else:
+            stats.append(
+                DailyNutrientStat(
+                    day=d_str,
+                    calories=0.0,
+                    carbs=0.0,
+                    protein=0.0,
+                    fats=0.0,
+                    fiber=0.0,
+                    has_log=False,
+                )
+            )
+        current += timedelta(days=1)
+
+    return stats
+
 

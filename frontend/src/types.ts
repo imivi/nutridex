@@ -77,4 +77,15 @@ export interface TargetRecord {
   modified_at?: string | null;
 }
 
+export interface DailyNutrientStat {
+  day: string;
+  calories: number;
+  carbs: number;
+  protein: number;
+  fats: number;
+  fiber: number;
+  has_log: boolean;
+}
+
+
 

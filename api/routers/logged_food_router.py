@@ -1,11 +1,30 @@
 from fastapi import APIRouter, Depends
 import sqlite3
 from db import get_db
-from schemas import DayLogResponse, LoggedFoodsDaySync
-from services.logged_food_service import get_day_summary, sync_day_logged_foods
+from schemas import DailyNutrientStat, DayLogResponse, LoggedFoodsDaySync
+from services.logged_food_service import (
+    get_daily_stats_range,
+    get_day_summary,
+    sync_day_logged_foods,
+)
 from auth import get_current_user
 
 router = APIRouter(prefix="/logs", tags=["Logged Foods"])
+
+
+@router.get("/stats", response_model=list[DailyNutrientStat])
+def get_logged_food_stats(
+    start_day: str,
+    end_day: str,
+    db: sqlite3.Connection = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    return get_daily_stats_range(
+        db=db,
+        user_id=current_user["id"],
+        start_day=start_day,
+        end_day=end_day,
+    )
 
 
 @router.get("/{day}", response_model=DayLogResponse)

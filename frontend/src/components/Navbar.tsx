@@ -29,6 +29,12 @@ export function Navbar() {
             Diary
           </Link>
           <Link
+            href="/stats"
+            className={`${styles.navLink} ${location === '/stats' ? styles.navLinkActive : ''}`}
+          >
+            Statistics
+          </Link>
+          <Link
             href="/foods"
             className={`${styles.navLink} ${location === '/foods' ? styles.navLinkActive : ''}`}
           >

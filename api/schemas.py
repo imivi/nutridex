@@ -90,6 +90,16 @@ class NutrientBreakdown(BaseModel):
     fiber: float
 
 
+class DailyNutrientStat(BaseModel):
+    day: str
+    calories: float
+    carbs: float
+    protein: float
+    fats: float
+    fiber: float
+    has_log: bool = False
+
+
 class LoggedFoodItemResponse(BaseModel):
     id: Optional[int] = None
     day: str

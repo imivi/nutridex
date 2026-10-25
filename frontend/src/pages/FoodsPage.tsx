@@ -20,9 +20,11 @@ export function FoodsPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const { data: foods, isLoading } = useQuery<Food[]>({
-    queryKey: ['foods', user?.id],
+    queryKey: ['foods', user?.id, search],
     queryFn: async () => {
-      const res = await api.get<Food[]>('/foods')
+      const res = await api.get<Food[]>('/foods', {
+        params: search.trim() ? { search: search.trim() } : {},
+      })
       return res.data
     },
     enabled: !!user,
@@ -90,6 +92,13 @@ export function FoodsPage() {
     e.preventDefault()
     if (!description || !calories) return
 
+    if (description.includes(',')) {
+      setErrorMessage(
+        'Food description cannot contain commas because commas are used to separate food entries.'
+      )
+      return
+    }
+
     saveFoodMutation.mutate({
       description,
       calories_100g: parseFloat(calories) || 0,
@@ -100,9 +109,7 @@ export function FoodsPage() {
     })
   }
 
-  const filteredFoods = (foods || []).filter((f) =>
-    f.description.toLowerCase().includes(search.toLowerCase())
-  )
+  const filteredFoods = foods || []
 
   if (!user) {
     return (

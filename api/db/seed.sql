@@ -38,7 +38,11 @@ VALUES
     (5, 'chicken breast', 165.0, 0.0, 31.0, 3.6, 0.0, NULL),
     (6, 'white rice', 130.0, 28.2, 2.7, 0.3, 0.4, NULL),
     (7, 'egg', 155.0, 1.1, 13.0, 11.0, 0.0, NULL),
-    (8, 'olive oil', 884.0, 0.0, 0.0, 100.0, 0.0, NULL);
+    (8, 'olive oil', 884.0, 0.0, 0.0, 100.0, 0.0, NULL),
+    (13, 'cooked potato', 87.0, 20.0, 1.9, 0.1, 1.8, NULL),
+    (14, 'potato chips', 536.0, 53.0, 7.0, 34.0, 4.4, NULL),
+    (15, 'mashed potatoes', 88.0, 15.0, 1.7, 2.8, 1.3, NULL),
+    (16, 'sweet potato', 86.0, 20.1, 1.6, 0.1, 3.0, NULL);
 
 -- Custom foods belonging to user1 (user_id = 2)
 INSERT OR IGNORE INTO food (id, description, calories_100g, carbs_100g, protein_100g, fats_100g, fiber_100g, user_id)

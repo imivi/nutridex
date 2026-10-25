@@ -18,6 +18,8 @@ The webpage displays the total calories for the day, and the calorie breakdown f
 
 The client parses the entered text using `parse-ingredient` and sends it to the server (with a debounce timer). The server saves the parsed foods and returns the foods with calories and nutrient data. This is done only after the user has stopped typing for 1 second to avoid stacking API calls.
 
+The application supports fuzzy matching: if the user enters "10g potato", the server finds similar matching foods, for example ["cooked potato", "potato chips", "mashed potatoes"] and selects the best match. Because the database may contains thousands of foods, this is handled on the server. This fuzzy matching is done only to provide the user with options; if the user does not select any suggestion, the first (best) match is automatically selected.
+
 The frontend uses axios and react query (tanstack query).
 
 ### Database schema

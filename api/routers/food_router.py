@@ -3,7 +3,13 @@ import sqlite3
 from typing import Optional
 from db import get_db
 from schemas import FoodCreate, FoodUpdate, FoodResponse
-from services.food_service import list_foods, create_food, get_food_by_id, update_food
+from services.food_service import (
+    list_foods,
+    create_food,
+    get_food_by_id,
+    update_food,
+    search_fuzzy_foods,
+)
 from auth import get_current_user
 
 router = APIRouter(prefix="/foods", tags=["Foods"])
@@ -11,10 +17,25 @@ router = APIRouter(prefix="/foods", tags=["Foods"])
 
 @router.get("", response_model=list[FoodResponse])
 def get_all_foods(
+    search: Optional[str] = None,
     db: sqlite3.Connection = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
+    if search and search.strip():
+        return search_fuzzy_foods(db, search.strip(), user_id=current_user["id"], limit=50)
     return list_foods(db, user_id=current_user["id"])
+
+
+@router.get("/search", response_model=list[FoodResponse])
+def search_foods(
+    q: str = "",
+    limit: int = 5,
+    db: sqlite3.Connection = Depends(get_db),
+    current_user: dict = Depends(get_current_user),
+):
+    if not q.strip():
+        return []
+    return search_fuzzy_foods(db, q.strip(), user_id=current_user["id"], limit=limit)
 
 
 @router.post("", response_model=FoodResponse, status_code=status.HTTP_201_CREATED)

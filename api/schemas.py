@@ -1,5 +1,5 @@
 from typing import Optional
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
 class UserCreate(BaseModel):
@@ -25,6 +25,15 @@ class FoodCreate(BaseModel):
     fats_100g: float
     fiber_100g: float
 
+    @field_validator("description")
+    @classmethod
+    def validate_no_commas(cls, v: str) -> str:
+        if "," in v:
+            raise ValueError(
+                "Food description cannot contain commas because commas are used to separate food entries"
+            )
+        return v.strip()
+
 
 class FoodUpdate(BaseModel):
     description: Optional[str] = None
@@ -33,6 +42,17 @@ class FoodUpdate(BaseModel):
     protein_100g: Optional[float] = None
     fats_100g: Optional[float] = None
     fiber_100g: Optional[float] = None
+
+    @field_validator("description")
+    @classmethod
+    def validate_no_commas(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            if "," in v:
+                raise ValueError(
+                    "Food description cannot contain commas because commas are used to separate food entries"
+                )
+            return v.strip()
+        return v
 
 
 class FoodResponse(BaseModel):
@@ -75,8 +95,10 @@ class LoggedFoodItemResponse(BaseModel):
     day: str
     food_id: Optional[int] = None
     description: Optional[str] = None
+    raw_description: Optional[str] = None
     grams: float
     nutrients: Optional[NutrientBreakdown] = None
+    suggestions: list[FoodResponse] = []
 
 
 class DayLogResponse(BaseModel):

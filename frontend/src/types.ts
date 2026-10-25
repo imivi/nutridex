@@ -32,8 +32,10 @@ export interface LoggedFoodItem {
   day: string;
   food_id: number | null;
   description: string | null;
+  raw_description?: string | null;
   grams: number;
   nutrients: NutrientBreakdown | null;
+  suggestions?: Food[];
 }
 
 export interface DayLogResponse {

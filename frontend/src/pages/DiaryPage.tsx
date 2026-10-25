@@ -1,9 +1,8 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef } from 'react'
 import { Link } from 'wouter'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api'
 import { parseNaturalFoodText } from '../parser'
-import { setFuzzyFoodCatalog, getFuzzyFoodSuggestions } from '../fuzzy'
 import { getActiveFoodUnderCursor, type ActiveWordSegment } from '../cursorFood'
 import { useAuth } from '../store/authStore'
 import type { DayLogResponse, SyncPayload, Food, WeightRecord, TargetRecord } from '../types'
@@ -50,22 +49,7 @@ export function DiaryPage() {
   const backdropRef = useRef<HTMLDivElement | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  // Fetch foods catalog to initialize client-side fuzzy matcher
-  const { data: foodsCatalog } = useQuery<Food[]>({
-    queryKey: ['foods', user?.id],
-    queryFn: async () => {
-      const res = await api.get<Food[]>('/foods')
-      return res.data
-    },
-    enabled: !!user,
-  })
-
-  useEffect(() => {
-    if (foodsCatalog && foodsCatalog.length > 0) {
-      setFuzzyFoodCatalog(foodsCatalog)
-    }
-  }, [foodsCatalog])
+  const cursorSearchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Fetch day's log
   const { data: dayData, isLoading: isLoadingDay } = useQuery({
@@ -132,14 +116,27 @@ export function DiaryPage() {
     setCursorMatches([])
   }
 
-  // Detect food under cursor whenever cursor moves or text changes
+  // Detect food under cursor and query server for fuzzy matches
   const updateCursorMatches = (text: string, pos: number) => {
     const segment = getActiveFoodUnderCursor(text, pos)
     setActiveSegment(segment)
 
-    if (segment && segment.foodDescriptionCandidate) {
-      const suggestions = getFuzzyFoodSuggestions(segment.foodDescriptionCandidate, 5)
-      setCursorMatches(suggestions)
+    if (cursorSearchTimeoutRef.current) {
+      clearTimeout(cursorSearchTimeoutRef.current)
+    }
+
+    if (segment && segment.foodDescriptionCandidate && segment.foodDescriptionCandidate.trim()) {
+      const candidate = segment.foodDescriptionCandidate.trim()
+      cursorSearchTimeoutRef.current = setTimeout(async () => {
+        try {
+          const res = await api.get<Food[]>('/foods/search', {
+            params: { q: candidate, limit: 5 },
+          })
+          setCursorMatches(res.data)
+        } catch {
+          setCursorMatches([])
+        }
+      }, 150)
     } else {
       setCursorMatches([])
     }
@@ -590,10 +587,7 @@ export function DiaryPage() {
               </thead>
               <tbody>
                 {dayData.items.map((item, index) => {
-                  const suggestions =
-                    !item.food_id && item.description
-                      ? getFuzzyFoodSuggestions(item.description, 2)
-                      : []
+                  const suggestions = item.suggestions || []
 
                   // Calculate percentages relative to the daily totals
                   const calPct =
@@ -624,8 +618,8 @@ export function DiaryPage() {
                   return (
                     <tr key={item.id ?? index}>
                       <td className={styles.foodName}>
-                        {item.description || 'Unknown item'}
-                        {!item.food_id && (
+                        {item.description || item.raw_description || 'Unknown item'}
+                        {!item.food_id ? (
                           <div className={styles.unmatchedBox}>
                             <span className={styles.unmatchedTag}>unmatched</span>
                             {suggestions.length > 0 && (
@@ -638,7 +632,7 @@ export function DiaryPage() {
                                     className={styles.suggestionPill}
                                     onClick={() =>
                                       handleAcceptSuggestion(
-                                        item.description || '',
+                                        item.raw_description || item.description || '',
                                         s.description
                                       )
                                     }
@@ -649,6 +643,29 @@ export function DiaryPage() {
                               </div>
                             )}
                           </div>
+                        ) : (
+                          suggestions.length > 0 && (
+                            <div className={styles.unmatchedBox}>
+                              <div className={styles.suggestionRow}>
+                                <span>Alternatives:</span>
+                                {suggestions.map((s) => (
+                                  <button
+                                    key={s.id}
+                                    type="button"
+                                    className={styles.suggestionPill}
+                                    onClick={() =>
+                                      handleAcceptSuggestion(
+                                        item.raw_description || item.description || '',
+                                        s.description
+                                      )
+                                    }
+                                  >
+                                    {s.description}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )
                         )}
                       </td>
                       <td>{item.grams}g</td>

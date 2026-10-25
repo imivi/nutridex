@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS logged_food (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     day TEXT NOT NULL,
     food_id INTEGER,
+    raw_description TEXT,
     grams REAL NOT NULL,
     user_id INTEGER NOT NULL
 );
@@ -59,5 +60,32 @@ CREATE TABLE IF NOT EXISTS target (
     modified_at TEXT NOT NULL DEFAULT (datetime('now')),
     user_id INTEGER NOT NULL UNIQUE
 );
+
+-- Full-Text Search (FTS5) using trigram tokenizer for high-performance fuzzy matching
+CREATE VIRTUAL TABLE IF NOT EXISTS food_fts USING fts5(
+    description,
+    content='food',
+    content_rowid='id',
+    tokenize='trigram'
+);
+
+-- Triggers to keep FTS5 synchronized with food table
+CREATE TRIGGER IF NOT EXISTS food_ai AFTER INSERT ON food BEGIN
+    INSERT INTO food_fts(rowid, description) VALUES (new.id, new.description);
+END;
+
+CREATE TRIGGER IF NOT EXISTS food_ad AFTER DELETE ON food BEGIN
+    INSERT INTO food_fts(food_fts, rowid, description) VALUES('delete', old.id, old.description);
+END;
+
+CREATE TRIGGER IF NOT EXISTS food_au AFTER UPDATE ON food BEGIN
+    INSERT INTO food_fts(food_fts, rowid, description) VALUES('delete', old.id, old.description);
+    INSERT INTO food_fts(rowid, description) VALUES (new.id, new.description);
+END;
+
+-- Indexes for performance
+CREATE INDEX IF NOT EXISTS idx_food_description ON food (description COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS idx_food_user_id ON food (user_id);
+
 
 

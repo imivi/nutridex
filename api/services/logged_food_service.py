@@ -2,11 +2,16 @@ import sqlite3
 from typing import Optional
 from schemas import (
     DayLogResponse,
+    FoodResponse,
     LoggedFoodItemResponse,
     NutrientBreakdown,
     ParsedFoodItemInput,
 )
-from services.food_service import fuzzy_find_food, get_food_by_id
+from services.food_service import (
+    fuzzy_find_food,
+    get_food_by_id,
+    search_fuzzy_foods,
+)
 
 
 def get_raw_logged_foods(
@@ -32,7 +37,7 @@ def get_day_summary(db: sqlite3.Connection, user_id: int, day: str) -> DayLogRes
     cursor = db.cursor()
     cursor.execute(
         """
-        SELECT lf.id, lf.day, lf.food_id, lf.grams, lf.user_id,
+        SELECT lf.id, lf.day, lf.food_id, lf.raw_description, lf.grams, lf.user_id,
                f.description, f.calories_100g, f.carbs_100g, f.protein_100g, f.fats_100g, f.fiber_100g
         FROM logged_food lf
         LEFT JOIN food f ON lf.food_id = f.id
@@ -70,14 +75,28 @@ def get_day_summary(db: sqlite3.Connection, user_id: int, day: str) -> DayLogRes
             total_fats += fats
             total_fiber += fib
 
+        display_desc = r["description"] or r["raw_description"]
+
+        # Server-side fuzzy matching suggestions: provide alternative options
+        suggestions: list[FoodResponse] = []
+        raw_desc = (r["raw_description"] or "").strip()
+        if raw_desc:
+            matches = search_fuzzy_foods(db, raw_desc, user_id=user_id, limit=4)
+            # If item is matched to food_id, return the other alternatives; if unmatched, return all matches
+            suggestions = [
+                FoodResponse(**m) for m in matches if m["id"] != r["food_id"]
+            ]
+
         items.append(
             LoggedFoodItemResponse(
                 id=r["id"],
                 day=r["day"],
                 food_id=r["food_id"],
-                description=r["description"],
+                description=display_desc,
+                raw_description=r["raw_description"],
                 grams=grams,
                 nutrients=nutrients,
+                suggestions=suggestions,
             )
         )
 
@@ -126,17 +145,20 @@ def sync_day_logged_foods(
         # 3. Insert new parsed entries in transaction
         for item in items:
             food_id = item.food_id
-            if food_id is None and item.description:
-                matched = fuzzy_find_food(db, item.description, user_id)
+            raw_desc = (item.description or "").strip()
+
+            if food_id is None and raw_desc:
+                # Server-side fuzzy matching automatically selects the first (best) match
+                matched = fuzzy_find_food(db, raw_desc, user_id=user_id)
                 if matched:
                     food_id = matched["id"]
 
             cursor.execute(
                 """
-                INSERT INTO logged_food (day, food_id, grams, user_id)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO logged_food (day, food_id, raw_description, grams, user_id)
+                VALUES (?, ?, ?, ?, ?)
                 """,
-                (day, food_id, item.grams, user_id),
+                (day, food_id, raw_desc or None, item.grams, user_id),
             )
 
         db.commit()

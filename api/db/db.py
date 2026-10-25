@@ -21,6 +21,24 @@ def init_and_seed_db() -> None:
     run_sql_script(DB_PATH, INIT_SQL_PATH)
     run_sql_script(DB_PATH, SEED_SQL_PATH)
 
+    with sqlite3.connect(DB_PATH) as conn:
+        cursor = conn.cursor()
+        # Ensure logged_food has raw_description column
+        cursor.execute("PRAGMA table_info(logged_food)")
+        cols = [r[1] for r in cursor.fetchall()]
+        if "raw_description" not in cols:
+            cursor.execute("ALTER TABLE logged_food ADD COLUMN raw_description TEXT")
+
+        # Ensure food_fts is populated from food table
+        try:
+            cursor.execute("SELECT COUNT(*) FROM food_fts")
+            if cursor.fetchone()[0] == 0:
+                cursor.execute("INSERT INTO food_fts(food_fts) VALUES('rebuild')")
+        except Exception:
+            pass
+
+        conn.commit()
+
 
 def get_db() -> Generator[sqlite3.Connection, None, None]:
     conn = sqlite3.connect(DB_PATH)

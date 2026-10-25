@@ -34,12 +34,21 @@ export function findFuzzyFoodMatch(query: string): Food | null {
   return null
 }
 
-export function getFuzzyFoodSuggestions(query: string, limit = 3): Food[] {
+export function getFuzzyFoodSuggestions(query: string, limit = 5): Food[] {
   if (!query || !query.trim() || !fuseInstance) {
     return []
   }
 
-  const results = fuseInstance.search(query.trim())
-  return results.slice(0, limit).map((r) => r.item)
+  const clean = query.trim().toLowerCase()
+  const results = fuseInstance.search(clean)
+  const items = results.slice(0, limit).map((r) => r.item)
+
+  // If exact match isn't top, prioritize it
+  const exact = currentFoods.find((f) => f.description.toLowerCase() === clean)
+  if (exact && !items.some((i) => i.id === exact.id)) {
+    return [exact, ...items.slice(0, limit - 1)]
+  }
+
+  return items
 }
 

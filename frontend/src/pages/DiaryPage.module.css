@@ -117,23 +117,60 @@
   color: #64748b;
 }
 
-.textarea {
+/* Editor container with backdrop highlight */
+.editorContainer {
+  position: relative;
   width: 100%;
   min-height: 140px;
+}
+
+.backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0.85rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow: auto;
+  pointer-events: none;
+  color: transparent;
   background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.activeFoodMark {
+  background-color: #bae6fd;
+  color: transparent;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px #bae6fd;
+}
+
+.textarea {
+  position: relative;
+  width: 100%;
+  min-height: 140px;
+  background: transparent;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   color: #0f172a;
   padding: 0.85rem;
+  font-family: inherit;
   font-size: 0.95rem;
   line-height: 1.6;
   resize: vertical;
   outline: none;
+  box-sizing: border-box;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .textarea:focus {
-  background: #ffffff;
   border-color: #0284c7;
   box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.1);
 }
@@ -144,6 +181,81 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
+}
+
+/* Cursor suggestions panel below textarea */
+.cursorSuggestionsContainer {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  animation: fadeIn 0.15s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cursorSuggestionsHeader {
+  font-size: 0.8rem;
+  color: #475569;
+}
+
+.cursorQueryLabel strong {
+  color: #0f172a;
+}
+
+.cursorMatchesList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cursorMatchPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+  color: #0f172a;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.cursorMatchPill:hover {
+  background: #f0f9ff;
+  border-color: #0284c7;
+  color: #0284c7;
+  transform: translateY(-1px);
+}
+
+.pillName {
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.pillCalories {
+  font-size: 0.725rem;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+.noMatchesText {
+  font-size: 0.775rem;
+  color: #94a3b8;
+  font-style: italic;
 }
 
 .syncPulse {

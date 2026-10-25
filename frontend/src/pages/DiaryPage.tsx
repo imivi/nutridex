@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api'
 import { parseNaturalFoodText } from '../parser'
 import { setFuzzyFoodCatalog, getFuzzyFoodSuggestions } from '../fuzzy'
+import { getActiveFoodUnderCursor, type ActiveWordSegment } from '../cursorFood'
 import { useAuth } from '../store/authStore'
 import type { DayLogResponse, SyncPayload, Food } from '../types'
 import styles from './DiaryPage.module.css'
@@ -17,7 +18,6 @@ function getTodayString(): string {
 }
 
 function shiftDateString(dateStr: string, daysDelta: number): string {
-  // Parse YYYY-MM-DD components directly to avoid time-zone offsets
   const [year, month, day] = dateStr.split('-').map(Number)
   const d = new Date(year, month - 1, day)
   d.setDate(d.getDate() + daysDelta)
@@ -34,6 +34,12 @@ export function DiaryPage() {
   const [textInput, setTextInput] = useState('')
   const [isSyncing, setIsSyncing] = useState(false)
 
+  // Cursor-aware fuzzy suggestions state
+  const [activeSegment, setActiveSegment] = useState<ActiveWordSegment | null>(null)
+  const [cursorMatches, setCursorMatches] = useState<Food[]>([])
+
+  const backdropRef = useRef<HTMLDivElement | null>(null)
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Fetch foods catalog to initialize client-side fuzzy matcher
@@ -68,6 +74,35 @@ export function DiaryPage() {
   if (dayData && lastDayKey !== currentDayKey) {
     setLastDayKey(currentDayKey)
     setTextInput(dayData.raw_text || '')
+    setActiveSegment(null)
+    setCursorMatches([])
+  }
+
+  // Detect food under cursor whenever cursor moves or text changes
+  const updateCursorMatches = (text: string, pos: number) => {
+    const segment = getActiveFoodUnderCursor(text, pos)
+    setActiveSegment(segment)
+
+    if (segment && segment.foodDescriptionCandidate) {
+      const suggestions = getFuzzyFoodSuggestions(segment.foodDescriptionCandidate, 5)
+      setCursorMatches(suggestions)
+    } else {
+      setCursorMatches([])
+    }
+  }
+
+  const handleCursorActivity = () => {
+    if (textareaRef.current) {
+      const pos = textareaRef.current.selectionStart
+      updateCursorMatches(textInput, pos)
+    }
+  }
+
+  const handleScroll = () => {
+    if (textareaRef.current && backdropRef.current) {
+      backdropRef.current.scrollTop = textareaRef.current.scrollTop
+      backdropRef.current.scrollLeft = textareaRef.current.scrollLeft
+    }
   }
 
   // Mutation to sync logged foods with server
@@ -89,7 +124,9 @@ export function DiaryPage() {
   // Handle natural language input with 1-second debounce
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newText = e.target.value
+    const pos = e.target.selectionStart
     setTextInput(newText)
+    updateCursorMatches(newText, pos)
 
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current)
@@ -115,7 +152,37 @@ export function DiaryPage() {
     setSelectedDay((prev) => shiftDateString(prev, 1))
   }
 
-  // Handle accepting a fuzzy suggestion in the UI
+  // Replace the food token currently under cursor with chosen suggestion
+  const handleSelectCursorMatch = (chosenFood: Food) => {
+    if (!activeSegment) return
+
+    const { startIndex, endIndex } = activeSegment
+    const before = textInput.slice(0, startIndex)
+    const after = textInput.slice(endIndex)
+    const updatedText = `${before}${chosenFood.description}${after}`
+
+    setTextInput(updatedText)
+    setIsSyncing(true)
+
+    // Position cursor right after inserted food name
+    const newCursorPos = startIndex + chosenFood.description.length
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus()
+        textareaRef.current.setSelectionRange(newCursorPos, newCursorPos)
+        updateCursorMatches(updatedText, newCursorPos)
+      }
+    }, 0)
+
+    const parsedItems = parseNaturalFoodText(updatedText)
+    syncMutation.mutate({
+      day: selectedDay,
+      raw_text: updatedText,
+      items: parsedItems,
+    })
+  }
+
+  // Handle accepting a fuzzy suggestion in the table
   const handleAcceptSuggestion = (oldRawWord: string, replacementFoodName: string) => {
     const regex = new RegExp(`\\b${oldRawWord}\\b`, 'i')
     const updatedText = textInput.replace(regex, replacementFoodName)
@@ -255,7 +322,7 @@ export function DiaryPage() {
         </div>
       </section>
 
-      {/* 2. Textarea with Explanation in Placeholder */}
+      {/* 2. Textarea with Highlight Backdrop & Cursor Fuzzy Suggestions */}
       <section className={styles.card}>
         <div className={styles.diaryHeader}>
           <h2 className={styles.cardTitle}>Food Diary</h2>
@@ -271,13 +338,67 @@ export function DiaryPage() {
           </div>
         </div>
 
-        <textarea
-          className={styles.textarea}
-          value={textInput}
-          onChange={handleTextChange}
-          placeholder="Type what you ate with weights (e.g. 100g potatoes, 130 grams of pasta, chocolate 12g). Saves automatically after 1s."
-          disabled={isLoadingDay}
-        />
+        {/* Textarea Container with Shadow Highlight Backdrop */}
+        <div className={styles.editorContainer}>
+          <div ref={backdropRef} className={styles.backdrop} aria-hidden="true">
+            {activeSegment && activeSegment.startIndex >= 0 ? (
+              <>
+                <span>{textInput.slice(0, activeSegment.startIndex)}</span>
+                <mark className={styles.activeFoodMark}>
+                  {textInput.slice(activeSegment.startIndex, activeSegment.endIndex)}
+                </mark>
+                <span>{textInput.slice(activeSegment.endIndex)}</span>
+              </>
+            ) : (
+              <span>{textInput}</span>
+            )}
+          </div>
+
+          <textarea
+            ref={textareaRef}
+            className={styles.textarea}
+            value={textInput}
+            onChange={handleTextChange}
+            onKeyUp={handleCursorActivity}
+            onClick={handleCursorActivity}
+            onFocus={handleCursorActivity}
+            onScroll={handleScroll}
+            placeholder="Type what you ate with weights (e.g. 100g potatoes, 130 grams of pasta, chocolate 12g). Saves automatically after 1s."
+            disabled={isLoadingDay}
+          />
+        </div>
+
+        {/* Live fuzzy matching pill list for current cursor word */}
+        {activeSegment && (
+          <div className={styles.cursorSuggestionsContainer}>
+            <div className={styles.cursorSuggestionsHeader}>
+              <span className={styles.cursorQueryLabel}>
+                Matching food for <strong>&ldquo;{activeSegment.foodDescriptionCandidate}&rdquo;</strong>:
+              </span>
+            </div>
+
+            {cursorMatches.length === 0 ? (
+              <span className={styles.noMatchesText}>
+                No exact or fuzzy match found in catalog. You can add it in Foods tab.
+              </span>
+            ) : (
+              <div className={styles.cursorMatchesList}>
+                {cursorMatches.map((food) => (
+                  <button
+                    key={food.id}
+                    type="button"
+                    className={styles.cursorMatchPill}
+                    onClick={() => handleSelectCursorMatch(food)}
+                    title={`Click to insert ${food.description} (${food.calories_100g} kcal/100g)`}
+                  >
+                    <span className={styles.pillName}>{food.description}</span>
+                    <span className={styles.pillCalories}>{food.calories_100g} kcal/100g</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* 3. Nutrient Breakdown Table BELOW Textarea */}

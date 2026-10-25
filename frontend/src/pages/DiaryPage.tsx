@@ -352,35 +352,35 @@ export function DiaryPage() {
           <div className={`${styles.macroBox} ${styles.macroHighlight}`}>
             <span className={styles.macroLabel}>Total Calories</span>
             <span className={styles.macroVal}>
-              {totalNutrients.calories.toFixed(1)} <span className={styles.unit}>kcal</span>
-            </span>
-          </div>
-
-          <div className={styles.macroBox}>
-            <span className={styles.macroLabel}>Protein</span>
-            <span className={`${styles.macroValSmall} ${styles.proteinColor}`}>
-              {totalNutrients.protein.toFixed(1)}g
+              {formatNutrientInt(totalNutrients.calories)} <span className={styles.unit}>kcal</span>
             </span>
           </div>
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Carbs</span>
             <span className={`${styles.macroValSmall} ${styles.carbsColor}`}>
-              {totalNutrients.carbs.toFixed(1)}g
+              {formatNutrientInt(totalNutrients.carbs)} g
+            </span>
+          </div>
+
+          <div className={styles.macroBox}>
+            <span className={styles.macroLabel}>Protein</span>
+            <span className={`${styles.macroValSmall} ${styles.proteinColor}`}>
+              {formatNutrientInt(totalNutrients.protein)} g
             </span>
           </div>
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Fats</span>
             <span className={`${styles.macroValSmall} ${styles.fatsColor}`}>
-              {totalNutrients.fats.toFixed(1)}g
+              {formatNutrientInt(totalNutrients.fats)} g
             </span>
           </div>
 
           <div className={styles.macroBox}>
             <span className={styles.macroLabel}>Fiber</span>
             <span className={`${styles.macroValSmall} ${styles.fiberColor}`}>
-              {totalNutrients.fiber.toFixed(1)}g
+              {formatNutrientInt(totalNutrients.fiber)} g
             </span>
           </div>
         </div>

@@ -97,7 +97,6 @@ export function WeightsPage() {
       <div className={styles.header}>
         <div>
           <h2 className={styles.title}>Weights</h2>
-          <p className={styles.subtitle}>History and tracking of recorded body weights</p>
         </div>
         <button
           type="button"

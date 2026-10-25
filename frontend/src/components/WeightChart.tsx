@@ -118,9 +118,6 @@ export function WeightChart({ weights }: WeightChartProps) {
       <div className={styles.cardHeader}>
         <div className={styles.titleArea}>
           <h3 className={styles.title}>Weight Trend & Projection</h3>
-          <p className={styles.subtitle}>
-            Zero-phase Exponential Smoothing (SES) with 30-day linear extrapolation
-          </p>
         </div>
 
         <div className={styles.statsBar}>

@@ -85,3 +85,18 @@ class DayLogResponse(BaseModel):
     total_nutrients: NutrientBreakdown
     items: list[LoggedFoodItemResponse]
 
+
+class WeightCreate(BaseModel):
+    day: str
+    weight_kg: float
+
+
+class WeightResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    day: str
+    weight_kg: float
+    created_at: str
+    user_id: int
+

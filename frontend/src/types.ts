@@ -55,3 +55,11 @@ export interface SyncPayload {
   items: ParsedItemInput[];
 }
 
+export interface WeightRecord {
+  id: number;
+  day: string;
+  weight_kg: number;
+  created_at: string;
+  user_id: number;
+}
+

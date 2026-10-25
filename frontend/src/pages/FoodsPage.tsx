@@ -20,7 +20,7 @@ export function FoodsPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const { data: foods, isLoading } = useQuery<Food[]>({
-    queryKey: ['foods'],
+    queryKey: ['foods', user?.id],
     queryFn: async () => {
       const res = await api.get<Food[]>('/foods')
       return res.data
@@ -75,7 +75,7 @@ export function FoodsPage() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['foods'] })
+      queryClient.invalidateQueries({ queryKey: ['foods', user?.id] })
       queryClient.invalidateQueries({ queryKey: ['dayLog'] })
       closeModal()
     },
@@ -152,46 +152,48 @@ export function FoodsPage() {
                 <th>Carbs</th>
                 <th>Fats</th>
                 <th>Fiber</th>
-                <th>Source</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filteredFoods.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className={styles.emptyCell}>
+                  <td colSpan={7} className={styles.emptyCell}>
                     No foods found.
                   </td>
                 </tr>
               ) : (
-                filteredFoods.map((f) => (
-                  <tr key={f.id}>
-                    <td className={styles.foodName}>{f.description}</td>
-                    <td className={styles.boldCell}>{f.calories_100g} kcal</td>
-                    <td>{f.protein_100g}g</td>
-                    <td>{f.carbs_100g}g</td>
-                    <td>{f.fats_100g}g</td>
-                    <td>{f.fiber_100g}g</td>
-                    <td>
-                      <span
-                        className={
-                          f.user_id ? styles.customBadge : styles.systemBadge
-                        }
-                      >
-                        {f.user_id ? 'Custom' : 'Default'}
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className={styles.editBtn}
-                        onClick={() => openEditModal(f)}
-                      >
-                        Edit
-                      </button>
-                    </td>
-                  </tr>
-                ))
+                filteredFoods.map((f) => {
+                  const isUserCustom = f.user_id !== null && f.user_id === user?.id
+
+                  return (
+                    <tr
+                      key={f.id}
+                      className={isUserCustom ? styles.customRow : styles.defaultRow}
+                    >
+                      <td className={styles.foodName}>
+                        <span className={styles.foodNameText}>{f.description}</span>
+                        {isUserCustom && (
+                          <span className={styles.customPill}>custom</span>
+                        )}
+                      </td>
+                      <td className={styles.boldCell}>{f.calories_100g} kcal</td>
+                      <td>{f.protein_100g}g</td>
+                      <td>{f.carbs_100g}g</td>
+                      <td>{f.fats_100g}g</td>
+                      <td>{f.fiber_100g}g</td>
+                      <td>
+                        <button
+                          type="button"
+                          className={styles.editBtn}
+                          onClick={() => openEditModal(f)}
+                        >
+                          Edit
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })
               )}
             </tbody>
           </table>

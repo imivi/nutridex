@@ -40,3 +40,11 @@ CREATE TABLE IF NOT EXISTS logged_food (
     user_id INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS weight (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    day TEXT NOT NULL,
+    weight_kg REAL NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    user_id INTEGER NOT NULL
+);
+

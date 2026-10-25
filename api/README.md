@@ -14,5 +14,5 @@ uv run uvicorn main:app --reload --port 8000
 ```
 
 At every application startup, the server automatically executes:
-- `init.sql`: Creates `user`, `food`, `logged_foods`, and `logged_food` tables if they don't already exist.
-- `seed.sql`: Seeds default reference foods and a default test user (`admin` / `password123`) using idempotent `INSERT OR IGNORE` queries.
+- `db/init.sql`: Creates `user`, `food`, `logged_foods`, `logged_food`, and `weight` tables if they don't already exist.
+- `db/seed.sql`: Seeds default reference foods and test users (`admin` / `password123` with `is_admin = 1`, `user1` and `user2` / `password123` with `is_admin = 0`) using idempotent `INSERT OR IGNORE` queries.

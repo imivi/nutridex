@@ -1,0 +1,178 @@
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.titleArea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.subtitle {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.statsBar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.statBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.statBadgeLabel {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.statBadgeValue {
+  font-weight: 700;
+  color: #0284c7;
+}
+
+.rateLoss {
+  color: #16a34a;
+}
+
+.rateGain {
+  color: #ea580c;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  font-size: 0.8rem;
+  color: #475569;
+  padding-bottom: 0.25rem;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.legendDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #94a3b8;
+  display: inline-block;
+}
+
+.legendLine {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: #0284c7;
+  display: inline-block;
+}
+
+.legendDashedLine {
+  width: 18px;
+  height: 0px;
+  border-top: 2.5px dashed #0284c7;
+  display: inline-block;
+}
+
+.chartContainer {
+  position: relative;
+  width: 100%;
+  height: 280px;
+}
+
+/* Custom Chartist styling */
+.chartContainer :global(.ct-chart) {
+  width: 100%;
+  height: 100%;
+}
+
+.chartContainer :global(.ct-grid) {
+  stroke: #f1f5f9;
+  stroke-width: 1px;
+  stroke-dasharray: 3px;
+}
+
+.chartContainer :global(.ct-label) {
+  color: #94a3b8;
+  font-size: 0.75rem;
+  fill: #94a3b8;
+}
+
+.chartContainer :global(.ct-label.ct-horizontal) {
+  text-anchor: middle;
+}
+
+/* Scatter points (raw weights) */
+.chartContainer :global(.ct-series-scatter .ct-point),
+.chartContainer :global(.ct-series-a .ct-point) {
+  stroke: #94a3b8;
+  stroke-width: 7px;
+  stroke-linecap: round;
+  transition: stroke 0.15s ease, stroke-width 0.15s ease;
+}
+
+.chartContainer :global(.ct-series-scatter .ct-point:hover),
+.chartContainer :global(.ct-series-a .ct-point:hover) {
+  stroke: #0f172a;
+  stroke-width: 10px;
+}
+
+/* Smoothed trend line */
+.chartContainer :global(.ct-series-trend .ct-line),
+.chartContainer :global(.ct-series-b .ct-line) {
+  stroke: #0284c7;
+  stroke-width: 3.5px;
+  fill: none;
+}
+
+/* Projected trend line (next 30 days) */
+.chartContainer :global(.ct-series-projection .ct-line),
+.chartContainer :global(.ct-series-c .ct-line) {
+  stroke: #0284c7;
+  stroke-width: 2.5px;
+  stroke-dasharray: 6px 4px;
+  fill: none;
+}
+
+.singlePointNotice {
+  padding: 1.5rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.875rem;
+  background: #f8fafc;
+  border-radius: 6px;
+}
+

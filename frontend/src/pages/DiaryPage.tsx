@@ -6,7 +6,7 @@ import { parseNaturalFoodText } from '../parser'
 import { setFuzzyFoodCatalog, getFuzzyFoodSuggestions } from '../fuzzy'
 import { getActiveFoodUnderCursor, type ActiveWordSegment } from '../cursorFood'
 import { useAuth } from '../store/authStore'
-import type { DayLogResponse, SyncPayload, Food } from '../types'
+import type { DayLogResponse, SyncPayload, Food, WeightRecord } from '../types'
 import styles from './DiaryPage.module.css'
 
 function getTodayString(): string {
@@ -43,13 +43,17 @@ export function DiaryPage() {
   const [activeSegment, setActiveSegment] = useState<ActiveWordSegment | null>(null)
   const [cursorMatches, setCursorMatches] = useState<Food[]>([])
 
+  // Weight logging state
+  const [newWeightInput, setNewWeightInput] = useState('')
+  const [isWeightModalOpen, setIsWeightModalOpen] = useState(false)
+
   const backdropRef = useRef<HTMLDivElement | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Fetch foods catalog to initialize client-side fuzzy matcher
   const { data: foodsCatalog } = useQuery<Food[]>({
-    queryKey: ['foods'],
+    queryKey: ['foods', user?.id],
     queryFn: async () => {
       const res = await api.get<Food[]>('/foods')
       return res.data
@@ -72,6 +76,41 @@ export function DiaryPage() {
     },
     enabled: !!user,
   })
+
+  // Fetch weights for the current day (today)
+  const currentDay = getTodayString()
+  const { data: currentDayWeights = [] } = useQuery<WeightRecord[]>({
+    queryKey: ['weights', currentDay, user?.id],
+    queryFn: async () => {
+      const res = await api.get<WeightRecord[]>(`/weights/${currentDay}`)
+      return res.data
+    },
+    enabled: !!user,
+  })
+
+  // Add weight mutation for the current day
+  const addWeightMutation = useMutation({
+    mutationFn: async (weight_kg: number) => {
+      const res = await api.post<WeightRecord>('/weights', {
+        day: currentDay,
+        weight_kg,
+      })
+      return res.data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['weights'] })
+      setNewWeightInput('')
+      setIsWeightModalOpen(false)
+    },
+  })
+
+  const handleAddWeight = (e: React.FormEvent) => {
+    e.preventDefault()
+    const val = parseFloat(newWeightInput)
+    if (!isNaN(val) && val > 0) {
+      addWeightMutation.mutate(val)
+    }
+  }
 
   // Synchronize textarea state when day or remote day data changes
   const [lastDayKey, setLastDayKey] = useState<string>('')
@@ -222,9 +261,17 @@ export function DiaryPage() {
     fiber: 0,
   }
 
+  const currentDayAvgWeight =
+    currentDayWeights.length > 0
+      ? (
+          currentDayWeights.reduce((sum, w) => sum + w.weight_kg, 0) /
+          currentDayWeights.length
+        ).toFixed(1)
+      : null
+
   return (
     <div className={styles.pageContainer}>
-      {/* Date Picker Header with Prev/Next Controls */}
+      {/* Date Picker Header with Prev/Next Controls & Daily Weight Logging */}
       <div className={styles.topBar}>
         <div className={styles.daySelector}>
           <button
@@ -277,6 +324,23 @@ export function DiaryPage() {
                 clipRule="evenodd"
               />
             </svg>
+          </button>
+        </div>
+
+        {/* Daily Weight Section */}
+        <div className={styles.weightSection}>
+          {currentDayAvgWeight !== null && (
+            <div className={styles.avgWeightDisplay}>
+              <span className={styles.avgWeightLabel}>Current day average:</span>
+              <span className={styles.avgWeightValue}>{currentDayAvgWeight} kg</span>
+            </div>
+          )}
+          <button
+            type="button"
+            className={styles.logWeightBtn}
+            onClick={() => setIsWeightModalOpen(true)}
+          >
+            Log weight
           </button>
         </div>
       </div>
@@ -600,6 +664,67 @@ export function DiaryPage() {
           </div>
         )}
       </section>
+
+      {/* Weight Logging Modal */}
+      {isWeightModalOpen && (
+        <div
+          className={styles.modalOverlay}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsWeightModalOpen(false)
+          }}
+        >
+          <div className={styles.modalContent} role="dialog" aria-modal="true">
+            <div className={styles.modalHeader}>
+              <h3 className={styles.modalTitle}>Log Weight</h3>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={() => setIsWeightModalOpen(false)}
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+            <p className={styles.modalSubtitle}>
+              Log weight entry for <strong>{currentDay}</strong>
+            </p>
+
+            <form onSubmit={handleAddWeight} className={styles.modalForm}>
+              <div className={styles.fieldGroup}>
+                <label htmlFor="modalWeight">Weight (kg)</label>
+                <input
+                  id="modalWeight"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  placeholder="e.g. 75.5"
+                  value={newWeightInput}
+                  onChange={(e) => setNewWeightInput(e.target.value)}
+                  autoFocus
+                  required
+                />
+              </div>
+
+              <div className={styles.modalFooter}>
+                <button
+                  type="button"
+                  className={styles.cancelBtn}
+                  onClick={() => setIsWeightModalOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className={styles.submitBtn}
+                  disabled={!newWeightInput || addWeightMutation.isPending}
+                >
+                  {addWeightMutation.isPending ? 'Saving...' : 'Save weight'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

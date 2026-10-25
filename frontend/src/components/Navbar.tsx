@@ -1,10 +1,17 @@
 import { Link, useLocation } from 'wouter'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../store/authStore'
 import styles from './Navbar.module.css'
 
 export function Navbar() {
   const [location] = useLocation()
   const { user, logout } = useAuth()
+  const queryClient = useQueryClient()
+
+  const handleLogout = () => {
+    logout()
+    queryClient.clear()
+  }
 
   return (
     <header className={styles.header}>
@@ -25,6 +32,12 @@ export function Navbar() {
           >
             Foods
           </Link>
+          <Link
+            href="/weights"
+            className={`${styles.navLink} ${location === '/weights' ? styles.navLinkActive : ''}`}
+          >
+            Weights
+          </Link>
         </nav>
       </div>
 
@@ -35,7 +48,7 @@ export function Navbar() {
             <button
               type="button"
               className={styles.logoutBtn}
-              onClick={logout}
+              onClick={handleLogout}
             >
               Sign out
             </button>

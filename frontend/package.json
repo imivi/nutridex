@@ -12,6 +12,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.104.5",
     "axios": "^1.20.0",
+    "chartist": "^2.2.0",
     "fuse.js": "^7.5.0",
     "parse-ingredient": "^3.0.0",
     "react": "^19.3.1",

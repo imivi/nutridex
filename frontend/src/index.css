@@ -6,9 +6,21 @@
   --text-muted: #64748b;
   --border: #f1f5f9;
   --border-strong: #e2e8f0;
-  --primary: #0284c7;
-  --primary-hover: #0369a1;
-  --primary-subtle: #f0f9ff;
+
+  /* Primary green theme */
+  --primary: #16a34a;
+  --primary-hover: #15803d;
+  --primary-subtle: #f0fdf4;
+  --primary-border: #bbf7d0;
+  --primary-dark: #166534;
+
+  /* Rich nutrient & accent colors */
+  --color-calories: #0284c7;
+  --color-carbs: #d97706;
+  --color-protein: #dc2626;
+  --color-fats: #7c3aed;
+  --color-fiber: #16a34a;
+
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 

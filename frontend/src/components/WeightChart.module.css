@@ -58,7 +58,7 @@
 
 .statBadgeValue {
   font-weight: 700;
-  color: #0284c7;
+  color: #16a34a;
 }
 
 .rateLoss {
@@ -96,14 +96,14 @@
   width: 18px;
   height: 3px;
   border-radius: 2px;
-  background: #0284c7;
+  background: #16a34a;
   display: inline-block;
 }
 
 .legendDashedLine {
   width: 18px;
   height: 0px;
-  border-top: 2.5px dashed #0284c7;
+  border-top: 2.5px dashed #059669;
   display: inline-block;
 }
 
@@ -146,14 +146,14 @@
 
 .chartContainer :global(.ct-series-scatter .ct-point:hover),
 .chartContainer :global(.ct-series-a .ct-point:hover) {
-  stroke: #0f172a;
+  stroke: #16a34a;
   stroke-width: 10px;
 }
 
 /* Smoothed trend line */
 .chartContainer :global(.ct-series-trend .ct-line),
 .chartContainer :global(.ct-series-b .ct-line) {
-  stroke: #0284c7;
+  stroke: #16a34a;
   stroke-width: 3.5px;
   fill: none;
 }
@@ -161,7 +161,7 @@
 /* Projected trend line (next 30 days) */
 .chartContainer :global(.ct-series-projection .ct-line),
 .chartContainer :global(.ct-series-c .ct-line) {
-  stroke: #0284c7;
+  stroke: #059669;
   stroke-width: 2.5px;
   stroke-dasharray: 6px 4px;
   fill: none;

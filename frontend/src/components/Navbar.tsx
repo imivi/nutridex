@@ -17,7 +17,9 @@ export function Navbar() {
     <header className={styles.header}>
       <div className={styles.titleArea}>
         <Link href="/">
-          <h1>Nutridex</h1>
+          <h1 className={styles.brandTitle}>
+            Nutri<span className={styles.brandAccent}>dex</span>
+          </h1>
         </Link>
         <nav className={styles.navLinks}>
           <Link

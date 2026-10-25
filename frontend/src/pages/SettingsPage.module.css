@@ -26,6 +26,7 @@
 .card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
+  border-top: 3px solid #16a34a;
   border-radius: 10px;
   padding: 1.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -88,11 +89,12 @@
   font-size: 0.925rem;
   color: #0f172a;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .fieldGroup input:focus {
-  border-color: #0284c7;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15);
 }
 
 .actions {
@@ -103,7 +105,7 @@
 }
 
 .saveBtn {
-  background: #0284c7;
+  background: #16a34a;
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -111,11 +113,13 @@
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease;
+  box-shadow: 0 1px 2px rgba(22, 163, 74, 0.2);
+  transition: all 0.15s ease;
 }
 
 .saveBtn:hover:not(:disabled) {
-  background: #0369a1;
+  background: #15803d;
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.3);
 }
 
 .saveBtn:disabled {

@@ -23,11 +23,18 @@
   text-decoration: none;
 }
 
-.titleArea h1 {
+.brandTitle {
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 800;
   color: #0f172a;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.brandAccent {
+  color: #16a34a;
 }
 
 .navLinks {
@@ -46,13 +53,13 @@
 }
 
 .navLink:hover {
-  color: #0f172a;
+  color: #15803d;
 }
 
 .navLinkActive {
-  color: #0284c7;
+  color: #16a34a;
   font-weight: 600;
-  border-bottom-color: #0284c7;
+  border-bottom-color: #16a34a;
 }
 
 .userBar {
@@ -62,9 +69,16 @@
 }
 
 .badge {
-  font-size: 0.85rem;
+  font-size: 0.825rem;
   font-weight: 500;
-  color: #64748b;
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .logoutBtn {
@@ -82,7 +96,7 @@
 }
 
 .loginBtn {
-  background: #0284c7;
+  background: #16a34a;
   color: #ffffff;
   border: none;
   padding: 0.45rem 1rem;
@@ -90,9 +104,11 @@
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
-  transition: background 0.15s ease;
+  box-shadow: 0 1px 2px rgba(22, 163, 74, 0.2);
+  transition: all 0.15s ease;
 }
 
 .loginBtn:hover {
-  background: #0369a1;
+  background: #15803d;
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.3);
 }

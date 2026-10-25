@@ -37,26 +37,26 @@
   display: flex;
   align-items: baseline;
   gap: 0.35rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
   border-radius: 6px;
   padding: 0.35rem 0.65rem;
 }
 
 .avgWeightLabel {
   font-size: 0.8rem;
-  color: #64748b;
+  color: #166534;
   font-weight: 500;
 }
 
 .avgWeightValue {
   font-size: 0.875rem;
   font-weight: 700;
-  color: #0284c7;
+  color: #16a34a;
 }
 
 .logWeightBtn {
-  background: #0284c7;
+  background: #16a34a;
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -64,11 +64,13 @@
   font-size: 0.825rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease;
+  box-shadow: 0 1px 2px rgba(22, 163, 74, 0.2);
+  transition: all 0.15s ease;
 }
 
 .logWeightBtn:hover {
-  background: #0369a1;
+  background: #15803d;
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.3);
 }
 
 /* Modal styles */
@@ -176,7 +178,8 @@
 }
 
 .fieldGroup input:focus {
-  border-color: #0284c7;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15);
 }
 
 .modalFooter {
@@ -202,7 +205,7 @@
 }
 
 .submitBtn {
-  background: #0284c7;
+  background: #16a34a;
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -210,11 +213,12 @@
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease;
+  box-shadow: 0 1px 2px rgba(22, 163, 74, 0.2);
+  transition: all 0.15s ease;
 }
 
 .submitBtn:hover:not(:disabled) {
-  background: #0369a1;
+  background: #15803d;
 }
 
 .submitBtn:disabled {
@@ -238,9 +242,9 @@
 }
 
 .dayNavBtn:hover {
-  color: #0f172a;
-  border-color: #cbd5e1;
-  background: #f8fafc;
+  color: #15803d;
+  border-color: #bbf7d0;
+  background: #f0fdf4;
 }
 
 .navIcon {
@@ -265,13 +269,15 @@
 }
 
 .dateInput:focus {
-  border-color: #0284c7;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.15);
 }
 
 /* Clean summary card providing distinct separation for daily totals */
 .summaryCard {
   background: #ffffff;
   border: 1px solid #e2e8f0;
+  border-top: 3px solid #16a34a;
   border-radius: 10px;
   padding: 1.25rem 1.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
@@ -303,9 +309,9 @@
 }
 
 .targetBtn:hover {
-  color: #0284c7;
-  border-color: #bae6fd;
-  background: #f0f9ff;
+  color: #16a34a;
+  border-color: #bbf7d0;
+  background: #f0fdf4;
 }
 
 .targetSubtext {
@@ -339,7 +345,7 @@
 }
 
 .fatsBarFill {
-  background: #2563eb;
+  background: #7c3aed;
 }
 
 .fiberBarFill {
@@ -432,7 +438,7 @@
   color: #1e293b;
 }
 
-/* Color-coded nutrients: fiber=green, fats=blue, carbs=yellow/orange, protein=red */
+/* Color-coded nutrients: fiber=green, fats=purple, carbs=yellow/amber, protein=red */
 .proteinColor {
   color: #dc2626;
 }
@@ -442,7 +448,7 @@
 }
 
 .fatsColor {
-  color: #2563eb;
+  color: #7c3aed;
 }
 
 .fiberColor {
@@ -460,7 +466,7 @@
 }
 
 .fatsCell {
-  color: #2563eb;
+  color: #7c3aed;
   font-weight: 500;
 }
 
@@ -498,10 +504,10 @@
 }
 
 .activeFoodMark {
-  background-color: #e0f2fe;
+  background-color: #dcfce7;
   color: transparent;
   border-radius: 3px;
-  box-shadow: 0 0 0 2px #e0f2fe;
+  box-shadow: 0 0 0 2px #dcfce7;
 }
 
 .textarea {
@@ -519,11 +525,12 @@
   resize: vertical;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .textarea:focus {
-  border-color: #0284c7;
+  border-color: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.12);
 }
 
 .syncIndicator {
@@ -539,7 +546,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #0284c7;
+  background: #16a34a;
   animation: pulse 1.4s infinite;
 }
 
@@ -594,9 +601,9 @@
 }
 
 .cursorMatchPill:hover {
-  background: #f0f9ff;
-  border-color: #bae6fd;
-  color: #0284c7;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #15803d;
 }
 
 .pillName {
@@ -663,7 +670,7 @@
 }
 
 .thFats {
-  color: #2563eb;
+  color: #7c3aed;
 }
 
 .thFiber {
@@ -718,7 +725,7 @@
 }
 
 .fatsProgressFill {
-  background-color: #2563eb;
+  background-color: #7c3aed;
 }
 
 .fiberProgressFill {
@@ -759,9 +766,9 @@
 }
 
 .suggestionPill {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  color: #0284c7;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  color: #166534;
   padding: 0.15rem 0.45rem;
   border-radius: 4px;
   font-size: 0.725rem;
@@ -771,9 +778,9 @@
 }
 
 .suggestionPill:hover {
-  background: #0284c7;
+  background: #16a34a;
   color: #ffffff;
-  border-color: #0284c7;
+  border-color: #16a34a;
 }
 
 .emptyState {
@@ -804,15 +811,17 @@
 
 .primaryLink {
   display: inline-block;
-  background: #0284c7;
+  background: #16a34a;
   color: #ffffff;
   padding: 0.55rem 1.25rem;
   border-radius: 6px;
   font-weight: 500;
   text-decoration: none;
-  transition: background 0.15s ease;
+  box-shadow: 0 1px 2px rgba(22, 163, 74, 0.2);
+  transition: all 0.15s ease;
 }
 
 .primaryLink:hover {
-  background: #0369a1;
+  background: #15803d;
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.3);
 }

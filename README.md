@@ -36,7 +36,7 @@ Tables: user, session, food, logged_foods, logged_food, weight, target.
 
 - fields with '?' are nullable
 - Days are stored as strings (TEXT) as YYYY-MM-DD format.
-- Ignore foreign keys for now.
+- Foreign keys are enforced (`PRAGMA foreign_keys = ON;`): `user_id` columns reference `user(id)` with `ON DELETE CASCADE`; `logged_food.food_id` references `food(id)` with `ON DELETE SET NULL`.
 - When a day's foods are updated by the user, all corresponding logged_food entries are replaced. It's a transaction where all day's entries are deleted and re-inserted.
 
 ### Authentication

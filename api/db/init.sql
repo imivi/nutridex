@@ -1,4 +1,5 @@
 -- Schema initialization for Nutridex SQLite database
+PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS user (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -19,7 +20,7 @@ CREATE TABLE IF NOT EXISTS food (
     fiber_100g REAL NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     modified_at TEXT NOT NULL DEFAULT (datetime('now')),
-    user_id INTEGER
+    user_id INTEGER REFERENCES user(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS logged_foods (
@@ -28,17 +29,17 @@ CREATE TABLE IF NOT EXISTS logged_foods (
     raw_text TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     modified_at TEXT NOT NULL DEFAULT (datetime('now')),
-    user_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
     UNIQUE(user_id, day)
 );
 
 CREATE TABLE IF NOT EXISTS logged_food (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     day TEXT NOT NULL,
-    food_id INTEGER,
+    food_id INTEGER REFERENCES food(id) ON DELETE SET NULL,
     raw_description TEXT,
     grams REAL NOT NULL,
-    user_id INTEGER NOT NULL
+    user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS weight (
@@ -46,7 +47,7 @@ CREATE TABLE IF NOT EXISTS weight (
     day TEXT NOT NULL,
     weight_kg REAL NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    user_id INTEGER NOT NULL
+    user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS target (
@@ -58,7 +59,7 @@ CREATE TABLE IF NOT EXISTS target (
     fiber REAL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     modified_at TEXT NOT NULL DEFAULT (datetime('now')),
-    user_id INTEGER NOT NULL UNIQUE
+    user_id INTEGER NOT NULL UNIQUE REFERENCES user(id) ON DELETE CASCADE
 );
 
 -- Full-Text Search (FTS5) using trigram tokenizer for high-performance fuzzy matching

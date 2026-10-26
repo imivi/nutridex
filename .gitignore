@@ -8,3 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+
+# SQLite WAL temporary files
+*.db-shm
+*.db-wal

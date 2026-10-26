@@ -95,27 +95,26 @@ su - nutridex
 
 ## 3. Install Host Nginx & Certbot
 
-Install Nginx and Certbot for host-level SSL termination:
+Install Nginx and Certbot with the Nginx plugin for host-level SSL termination:
 
 ```bash
 sudo apt install -y nginx certbot python3-certbot-nginx
 sudo systemctl enable --now nginx
-
-# Create webroot directory for Certbot ACME renewal challenges
-sudo mkdir -p /var/www/certbot
 ```
 
 ---
 
 ## 4. Clone the Repository & Configure Environment
 
-Clone the repository into `/home/nutridex/nutridex`:
+Clone the repository into `/home/nutridex/nutridex`.
 
+**For Public Repositories (HTTPS):**
 ```bash
-cd /home/nutridex
-git clone https://github.com/<your-username>/nutridex.git /home/nutridex/nutridex
+git clone https://github.com/imivi/nutridex.git /home/nutridex/nutridex
 cd /home/nutridex/nutridex
 ```
+
+*(If your repository is private, use SSH: generate a deploy key on the VPS with `ssh-keygen -t ed25519 -N ""`, add `~/.ssh/id_ed25519.pub` to GitHub under **Repo Settings → Deploy Keys**, and clone using `git clone git@github.com:imivi/nutridex.git /home/nutridex/nutridex`).*
 
 ### Create Production `.env` File
 
@@ -147,15 +146,27 @@ Save and exit (`Ctrl+O`, `Enter`, `Ctrl+X`).
 
 ## 5. Obtain Let's Encrypt SSL Certificates
 
-Generate the SSL certificates using Certbot's webroot plugin before activating the HTTPS Nginx configuration:
+Before activating the HTTPS Nginx configuration, obtain the initial SSL certificates.
+
+### Option A: Via Certbot Nginx Plugin (Recommended)
+
+Let Certbot automatically configure temporary verification through the running Nginx:
 
 ```bash
-sudo certbot certonly --webroot -w /var/www/certbot -d nutridex.imivi.dev
+sudo certbot certonly --nginx -d nutridex.imivi.dev
 ```
 
-*(Replace `nutridex.imivi.dev` with your actual domain if different).*
+### Option B: Via Standalone Mode (Guaranteed Fallback)
 
-Certbot will confirm that certificates have been generated at `/etc/letsencrypt/live/nutridex.imivi.dev/`.
+If Nginx default site configuration interferes with domain verification:
+
+```bash
+sudo systemctl stop nginx
+sudo certbot certonly --standalone -d nutridex.imivi.dev
+sudo systemctl start nginx
+```
+
+Certbot will save certificates to `/etc/letsencrypt/live/nutridex.imivi.dev/`.
 
 ---
 
@@ -241,6 +252,24 @@ docker compose logs -f
 ---
 
 ## 9. Maintenance & Operations
+
+### Creating New Users via CLI
+
+To create additional user accounts directly inside the running backend container:
+
+```bash
+docker compose exec backend python create_user.py
+```
+
+This prompts interactively for:
+- Username
+- Password (hidden input with confirmation prompt)
+- Administrator privileges (`y/N`)
+
+Or run non-interactively with CLI arguments:
+```bash
+docker compose exec backend python create_user.py --username alice --password MySecretPassword123! --admin
+```
 
 ### Updating to a New Version
 

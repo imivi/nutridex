@@ -5,8 +5,8 @@ services:
       dockerfile: Dockerfile
     container_name: nutridex-backend
     restart: unless-stopped
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     volumes:
       - nutridex-data:/app/data
     environment:
@@ -17,6 +17,11 @@ services:
     env_file:
       - path: .env
         required: false
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/').read()"]
       interval: 10s
@@ -31,10 +36,16 @@ services:
     container_name: nutridex-frontend
     restart: unless-stopped
     ports:
-      - "3000:80"
+      # Bind to 127.0.0.1 so host Nginx can proxy to it without exposing port 3000 directly to the internet
+      - "127.0.0.1:3000:80"
     depends_on:
       backend:
         condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   nutridex-data:

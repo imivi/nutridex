@@ -88,11 +88,46 @@ Run both frontend and backend with a single command using Docker Compose:
 docker compose up --build
 ```
 
-- **Frontend:** http://localhost:3000
-- **Backend API & Swagger Docs:** http://localhost:8000/docs
+- **Frontend:** http://localhost:3000 (proxies `/api` to backend)
+- **Backend API & Swagger Docs:** http://localhost:3000/api/docs
 - **Default Test Users:**
-  - `admin` / `password123` (Admin)
-  - `user1` / `password123`
-  - `user2` / `password123`
+  - `admin` / password from `.env` (`DEFAULT_ADMIN_PASSWORD`)
+  - `user1` / `password123` (dev mode only)
+  - `user2` / `password123` (dev mode only)
 
-The SQLite database persists in the named Docker volume `nutridex-data`.
+The SQLite database persists in the named Docker volume `nutridex-data` under `/app/data`.
+
+### Production VPS Deployment with Host Nginx
+
+In production, the host VPS Nginx handles HTTPS/SSL and routes requests to `127.0.0.1:3000`.
+
+1. Copy `.env.example` to `.env` and configure:
+   ```bash
+   cp .env.example .env
+   ```
+   Set:
+   ```env
+   ENV=production
+   DEFAULT_ADMIN_PASSWORD=your_strong_password_here
+   ```
+
+2. Configure your host Nginx server block:
+   ```nginx
+   server {
+       server_name nutridex.yourdomain.com;
+
+       location / {
+           proxy_pass http://127.0.0.1:3000;
+           proxy_http_version 1.1;
+           proxy_set_header Host $host;
+           proxy_set_header X-Real-IP $remote_addr;
+           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+   }
+   ```
+
+3. Launch containers:
+   ```bash
+   docker compose up -d --build
+   ```

@@ -1,5 +1,6 @@
 from typing import Optional
 from pydantic import BaseModel, ConfigDict, field_validator
+from config import Environment, Settings
 
 
 class UserCreate(BaseModel):

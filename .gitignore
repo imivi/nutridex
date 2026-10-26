@@ -9,7 +9,11 @@ wheels/
 # Virtual environments
 .venv
 
-# SQLite WAL temporary files
+# SQLite database files & persistent runtime data
+api/data/*
+!api/data/.gitkeep
+*.db
+*.db-journal
 *.db-shm
 *.db-wal
 

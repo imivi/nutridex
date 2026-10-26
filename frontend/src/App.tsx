@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Route, Switch, Redirect } from 'wouter'
 import { Navbar } from './components/Navbar'
 import { DiaryPage } from './pages/DiaryPage'
@@ -6,9 +7,16 @@ import { FoodsPage } from './pages/FoodsPage'
 import { WeightsPage } from './pages/WeightsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { AuthPage } from './pages/AuthPage'
+import { useAuth } from './store/authStore'
 import styles from './App.module.css'
 
 function App() {
+  const { checkAuth } = useAuth()
+
+  useEffect(() => {
+    checkAuth()
+  }, [checkAuth])
+
   return (
     <div className={styles.container}>
       <Navbar />

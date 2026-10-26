@@ -24,9 +24,10 @@ The frontend uses axios and react query (tanstack query).
 
 ### Database schema
 
-Tables: user, food, logged_foods, logged_food, weight, target.
+Tables: user, session, food, logged_foods, logged_food, weight, target.
 
 - **user** columns: id, username, password_hash, is_admin, created_at, modified_at
+- **session** columns: id, user_id, created_at, expires_at
 - **food** columns: id, description, calories_100g, carbs_100g, protein_100g, fats_100g, fiber_100g, created_at, modified_at, user_id
 - **logged_foods**: day, raw_text, created_at, modified_at, user_id
 - **logged_food**: day, food_id?, grams, user_id
@@ -40,11 +41,13 @@ Tables: user, food, logged_foods, logged_food, weight, target.
 
 ### Authentication
 
-Users login using HTTPBasic auth.
+Users authenticate using server-side session cookies:
 
-The backend hashes the passwords using bcrypt and stores the hash in sqlite db.
-
-The frontend stores the credentials in-memory and automatically sends them with every request.
+- Passwords are verified on login using `bcrypt`.
+- Upon successful authentication, the server creates a cryptographically secure session in the SQLite `session` table and issues an `HttpOnly`, `SameSite=Lax` cookie (`session_id`).
+- Subsequent requests authenticate via this session cookie in sub-millisecond database lookups without repeating bcrypt hashing.
+- The frontend maintains session persistence across browser refreshes via an initial `/users/me` check, and uses Axios with `withCredentials: true`.
+- Logging out (`POST /users/logout`) invalidates the session in the database and clears the cookie.
 
 ### Weight logging and display
 

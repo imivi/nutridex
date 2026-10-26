@@ -20,17 +20,16 @@ export function AuthPage() {
     setLoading(true)
 
     try {
+      let userData: User
       if (isRegisterMode) {
-        await api.post('/users', { username, password })
+        const res = await api.post<User>('/users', { username, password })
+        userData = res.data
+      } else {
+        const res = await api.post<User>('/users/login', { username, password })
+        userData = res.data
       }
 
-      // Check credentials by calling /users/me with Basic auth token
-      const token = btoa(`${username}:${password}`)
-      const res = await api.get<User>('/users/me', {
-        headers: { Authorization: `Basic ${token}` },
-      })
-
-      login(username, password, res.data)
+      login(userData)
       setLocation('/')
     } catch (err: any) {
       setError(

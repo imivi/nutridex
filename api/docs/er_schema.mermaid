@@ -1,4 +1,5 @@
 erDiagram
+    user ||--o{ session : "maintains (user_id)"
     user ||--o{ food : "creates (user_id)"
     user ||--o{ logged_foods : "writes (user_id)"
     user ||--o{ logged_food : "logs (user_id)"
@@ -14,6 +15,13 @@ erDiagram
         INTEGER is_admin
         TEXT created_at
         TEXT modified_at
+    }
+
+    session {
+        TEXT id PK
+        INTEGER user_id FK
+        TEXT created_at
+        TEXT expires_at
     }
 
     food {

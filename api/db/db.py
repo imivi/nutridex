@@ -38,6 +38,18 @@ def init_and_seed_db() -> None:
         except Exception:
             pass
 
+        # Ensure session table exists
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS session (
+                id TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                expires_at TEXT NOT NULL
+            )
+        """)
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_session_expires_at ON session (expires_at)")
+        cursor.execute("CREATE INDEX IF NOT EXISTS idx_session_user_id ON session (user_id)")
+
         conn.commit()
 
 

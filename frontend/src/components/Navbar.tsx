@@ -8,8 +8,8 @@ export function Navbar() {
   const { user, logout } = useAuth()
   const queryClient = useQueryClient()
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     queryClient.clear()
   }
 

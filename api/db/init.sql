@@ -87,5 +87,15 @@ END;
 CREATE INDEX IF NOT EXISTS idx_food_description ON food (description COLLATE NOCASE);
 CREATE INDEX IF NOT EXISTS idx_food_user_id ON food (user_id);
 
+CREATE TABLE IF NOT EXISTS session (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    expires_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_session_expires_at ON session (expires_at);
+CREATE INDEX IF NOT EXISTS idx_session_user_id ON session (user_id);
+
 
 

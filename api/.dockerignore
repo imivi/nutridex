@@ -7,4 +7,6 @@ __pycache__
 .coverage
 *.db
 *.db-journal
+*.db-shm
+*.db-wal
 .DS_Store

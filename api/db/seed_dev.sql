@@ -1,15 +1,6 @@
 -- Default seed data for Nutridex SQLite database
 -- Re-runnable without duplicate key errors
 
--- Default test user: admin / password123 (with is_admin = 1)
-INSERT OR IGNORE INTO user (id, username, password_hash, is_admin)
-VALUES (
-    1,
-    'admin',
-    '$2b$12$HQrLtP679hLDnGB/Np2bLe7KhSPdm5NQnyWGDO0LfV1YkuB7wYZY.',
-    1
-);
-
 -- Default non-admin test user: user1 / password123 (with is_admin = 0)
 INSERT OR IGNORE INTO user (id, username, password_hash, is_admin)
 VALUES (

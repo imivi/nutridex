@@ -8,9 +8,15 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - nutridex-data:/app/db
+      - nutridex-data:/app/data
     environment:
       - PYTHONUNBUFFERED=1
+      - ENV=${ENV:-development}
+      - DATABASE_PATH=/app/data/nutridex.db
+      - DEFAULT_ADMIN_PASSWORD=${DEFAULT_ADMIN_PASSWORD:-}
+    env_file:
+      - path: .env
+        required: false
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/').read()"]
       interval: 10s

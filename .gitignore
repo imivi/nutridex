@@ -12,3 +12,5 @@ wheels/
 # SQLite WAL temporary files
 *.db-shm
 *.db-wal
+
+.env

@@ -29,7 +29,8 @@ WORKDIR /app
 
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    ENV=production
 
 # Create non-root user for security
 RUN groupadd -g 10001 appgroup && \
@@ -41,8 +42,8 @@ COPY --from=builder --chown=appuser:appgroup /app/.venv /app/.venv
 # Copy application source code
 COPY --chown=appuser:appgroup . .
 
-# Ensure sqlite database directory exists and is writable by appuser
-RUN mkdir -p /app/db && chown -R appuser:appgroup /app/db
+# Ensure persistent sqlite data directory exists and is writable by appuser
+RUN mkdir -p /app/data && chown -R appuser:appgroup /app/data
 
 USER appuser
 

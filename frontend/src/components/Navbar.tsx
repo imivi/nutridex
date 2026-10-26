@@ -16,7 +16,8 @@ export function Navbar() {
   return (
     <header className={styles.header}>
       <div className={styles.titleArea}>
-        <Link href="/">
+        <Link href="/" className={styles.brandLink}>
+          <img src="/clover.svg" alt="Nutridex" className={styles.brandLogo} />
           <h1 className={styles.brandTitle}>
             Nutri<span className={styles.brandAccent}>dex</span>
           </h1>

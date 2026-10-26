@@ -23,6 +23,24 @@
   text-decoration: none;
 }
 
+.brandLink {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+}
+
+.brandLogo {
+  width: 1.85rem;
+  height: 1.85rem;
+  display: block;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.brandLink:hover .brandLogo {
+  transform: rotate(15deg) scale(1.08);
+}
+
 .brandTitle {
   font-size: 1.5rem;
   font-weight: 800;

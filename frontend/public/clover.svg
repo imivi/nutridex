@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background glow / subtle ambient shadow -->
+    <filter id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#064e3b" flood-opacity="0.22" />
+    </filter>
+
+    <!-- Stem gradient -->
+    <linearGradient id="stem-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" />
+      <stop offset="60%" stop-color="#16a34a" />
+      <stop offset="100%" stop-color="#22c55e" />
+    </linearGradient>
+
+    <!-- Leaf 1: Top-Left (Lighter, catches the ambient light) -->
+    <linearGradient id="leaf-tl" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ade80" />
+      <stop offset="50%" stop-color="#22c55e" />
+      <stop offset="100%" stop-color="#16a34a" />
+    </linearGradient>
+
+    <!-- Leaf 2: Top-Right (Fresh green) -->
+    <linearGradient id="leaf-tr" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="50%" stop-color="#16a34a" />
+      <stop offset="100%" stop-color="#15803d" />
+    </linearGradient>
+
+    <!-- Leaf 3: Bottom-Right (Deep emerald shadow) -->
+    <linearGradient id="leaf-br" x1="100%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#14532d" />
+      <stop offset="50%" stop-color="#15803d" />
+      <stop offset="100%" stop-color="#16a34a" />
+    </linearGradient>
+
+    <!-- Leaf 4: Bottom-Left (Rich vibrant emerald) -->
+    <linearGradient id="leaf-bl" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#166534" />
+      <stop offset="50%" stop-color="#16a34a" />
+      <stop offset="100%" stop-color="#22c55e" />
+    </linearGradient>
+
+    <!-- Subtle leaf highlight gradient -->
+    <linearGradient id="leaf-crease" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Single reusable leaf definition centered at (0, 0) pointing upwards -->
+    <g id="leaflet">
+      <!-- Main leaf body -->
+      <path d="M 0,0 C -30,-30 -85,-75 -90,-120 C -95,-165 -40,-195 0,-155 C 40,-195 95,-165 90,-120 C 85,-75 30,-30 0,0 Z" />
+      <!-- Central vein crease -->
+      <path d="M 0,-5 L 0,-150" stroke="url(#leaf-crease)" stroke-width="2.5" stroke-linecap="round" />
+      <!-- Left lobe subtle inner contour -->
+      <path d="M 0,-40 C -25,-65 -55,-95 -60,-125" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.15" fill="none" />
+    </g>
+  </defs>
+
+  <!-- Group with subtle drop shadow for depth -->
+  <g filter="url(#soft-shadow)">
+    <!-- Natural curving stem extending downwards from center -->
+    <path d="M 253,215 C 251,310 278,380 226,456 C 218,467 232,476 242,466 C 292,400 268,315 261,215 Z" fill="url(#stem-grad)" />
+
+    <!-- 4 Leaves rotated at 45, 135, 225, 315 around center (256, 215) -->
+    
+    <!-- Bottom-Right Leaf (135 deg) -->
+    <g transform="translate(256, 215) rotate(135)" fill="url(#leaf-br)">
+      <use href="#leaflet" />
+    </g>
+
+    <!-- Bottom-Left Leaf (225 deg) -->
+    <g transform="translate(256, 215) rotate(225)" fill="url(#leaf-bl)">
+      <use href="#leaflet" />
+    </g>
+
+    <!-- Top-Right Leaf (45 deg) -->
+    <g transform="translate(256, 215) rotate(45)" fill="url(#leaf-tr)">
+      <use href="#leaflet" />
+    </g>
+
+    <!-- Top-Left Leaf (315 deg) -->
+    <g transform="translate(256, 215) rotate(315)" fill="url(#leaf-tl)">
+      <use href="#leaflet" />
+    </g>
+
+    <!-- Central nexus / core glow -->
+    <circle cx="256" cy="215" r="9" fill="#86efac" opacity="0.85" />
+    <circle cx="256" cy="215" r="4" fill="#ffffff" opacity="0.6" />
+  </g>
+</svg>

@@ -100,6 +100,31 @@ VALUES
     (2, 2, 2100.0, 160.0, 220.0, 65.0, 32.0),
     (3, 3, 1800.0, 130.0, 180.0, 55.0, 25.0);
 
+-- Food diary logs for admin (user_id = 1) and user1 (user_id = 2)
+INSERT OR IGNORE INTO logged_foods (id, day, raw_text, created_at, modified_at, user_id)
+VALUES
+    (1, date('now', '-1 days'), '100g potatoes, 130g pasta, 12g chocolate,
+15 rice,
+20 grams yogurt', datetime('now', '-1 days'), datetime('now', '-1 days'), 1),
+    (2, date('now', '-1 days'), '10g cooked potato, 120 potato chips, 15 chocolate, 35 yogg', datetime('now', '-1 days'), datetime('now', '-1 days'), 2),
+    (3, date('now'), '120g beans
+15 pumpkin seeds', datetime('now'), datetime('now'), 2);
+
+-- Individual parsed logged food items corresponding to logged_foods
+INSERT OR IGNORE INTO logged_food (id, day, food_id, raw_description, grams, user_id)
+VALUES
+    (1, date('now', '-1 days'), 1, 'potatoes', 100.0, 1),
+    (2, date('now', '-1 days'), 2, 'pasta', 130.0, 1),
+    (3, date('now', '-1 days'), 3, 'chocolate', 12.0, 1),
+    (4, date('now', '-1 days'), 6, 'rice', 15.0, 1),
+    (5, date('now', '-1 days'), 14, 'yogurt', 20.0, 1),
+    (6, date('now', '-1 days'), 13, 'cooked potato', 10.0, 2),
+    (7, date('now', '-1 days'), 14, 'potato chips', 120.0, 2),
+    (8, date('now', '-1 days'), 3, 'chocolate', 15.0, 2),
+    (9, date('now', '-1 days'), 9, 'yogg', 35.0, 2),
+    (10, date('now'), 5, 'beans', 120.0, 2),
+    (11, date('now'), 10, 'pumpkin seeds', 15.0, 2);
+
 
 
 

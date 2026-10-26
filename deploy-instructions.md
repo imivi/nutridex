@@ -1,0 +1,290 @@
+# Production Deployment Guide: Nutridex on Ubuntu VPS
+
+This guide walks you through deploying **Nutridex** to an Ubuntu Server VPS (22.04 LTS or 24.04 LTS) with Docker Compose, running under a dedicated `nutridex` user, with host Nginx managing HTTPS/SSL termination.
+
+---
+
+## Architecture Overview
+
+```
+                      Internet
+                         │
+                         ▼ (Ports 80 / 443)
+              ┌─────────────────────┐
+              │   Host OS Nginx     │  (Terminates SSL via Let's Encrypt)
+              └──────────┬──────────┘
+                         │
+                         ▼ (http://127.0.0.1:3000)
+              ┌─────────────────────┐
+              │  Frontend Container │  (nginx:alpine serving React SPA)
+              └──────────┬──────────┘
+                         │
+                         ▼ (Internal Docker network: http://backend:8000)
+              ┌─────────────────────┐
+              │  Backend Container  │  (FastAPI + SQLite WAL in /app/data)
+              └─────────────────────┘
+```
+
+- **Host Nginx** listens on public ports 80/443 with automated Let's Encrypt certificates.
+- **Frontend Container** listens on `127.0.0.1:3000` (not accessible directly from the internet).
+- **Backend Container** is completely isolated on Docker's internal network (`nutridex_default`).
+- **SQLite Database** persists safely inside the Docker volume `nutridex-data` under `/app/data`.
+
+---
+
+## 1. Prerequisites & DNS
+
+1. **Ubuntu Server VPS** (Docker and Docker Compose already installed).
+2. **Domain Name**: Add a DNS **A record** pointing to your VPS IPv4 address:
+   - **Type**: `A`
+   - **Host / Name**: `nutridex` (or `@` for root domain)
+   - **Target / Value**: `<YOUR_VPS_IP>`
+   *(Wait 2–5 minutes for DNS propagation)*.
+
+---
+
+## 2. Server Preparation & Dedicated User Setup
+
+SSH into your server as an administrative user:
+
+```bash
+ssh user@your-server-ip
+```
+
+### Update Packages & Configure Firewall
+
+```bash
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y curl git ufw
+
+# Configure firewall: Allow SSH, HTTP, and HTTPS
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow ssh
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw --force enable
+```
+
+### Create the `nutridex` User
+
+Create a dedicated user to manage and run the application, then grant Docker and sudo permissions:
+
+```bash
+# Create user 'nutridex' with a home directory
+sudo adduser nutridex
+
+# Add 'nutridex' to sudo and docker groups
+sudo usermod -aG sudo,docker nutridex
+
+# (Optional) Copy your SSH keys to the nutridex user for direct SSH access:
+sudo mkdir -p /home/nutridex/.ssh
+sudo cp ~/.ssh/authorized_keys /home/nutridex/.ssh/ 2>/dev/null || true
+sudo chown -R nutridex:nutridex /home/nutridex/.ssh
+sudo chmod 700 /home/nutridex/.ssh
+sudo chmod 600 /home/nutridex/.ssh/authorized_keys 2>/dev/null || true
+```
+
+Now switch to the new `nutridex` user for the remaining steps:
+
+```bash
+su - nutridex
+```
+
+---
+
+## 3. Install Host Nginx & Certbot
+
+Install Nginx and Certbot for host-level SSL termination:
+
+```bash
+sudo apt install -y nginx certbot python3-certbot-nginx
+sudo systemctl enable --now nginx
+
+# Create webroot directory for Certbot ACME renewal challenges
+sudo mkdir -p /var/www/certbot
+```
+
+---
+
+## 4. Clone the Repository & Configure Environment
+
+Clone the repository into `/home/nutridex/nutridex`:
+
+```bash
+cd /home/nutridex
+git clone https://github.com/<your-username>/nutridex.git /home/nutridex/nutridex
+cd /home/nutridex/nutridex
+```
+
+### Create Production `.env` File
+
+Copy the template:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env`:
+
+```bash
+nano .env
+```
+
+Configure `ENV` for **production** and set a strong administrator password:
+
+```env
+# Environment mode: 'production' disables dev seeds (dummy users & food logs)
+ENV=production
+
+# Initial password for the admin account created on first database launch
+DEFAULT_ADMIN_PASSWORD=SetAStrongRandomPasswordHere123!
+```
+
+Save and exit (`Ctrl+O`, `Enter`, `Ctrl+X`).
+
+---
+
+## 5. Obtain Let's Encrypt SSL Certificates
+
+Generate the SSL certificates using Certbot's webroot plugin before activating the HTTPS Nginx configuration:
+
+```bash
+sudo certbot certonly --webroot -w /var/www/certbot -d nutridex.imivi.dev
+```
+
+*(Replace `nutridex.imivi.dev` with your actual domain if different).*
+
+Certbot will confirm that certificates have been generated at `/etc/letsencrypt/live/nutridex.imivi.dev/`.
+
+---
+
+## 6. Configure Host Nginx Reverse Proxy
+
+Link the repository's host Nginx configuration:
+
+```bash
+# Symlink site configuration
+sudo ln -s /home/nutridex/nutridex/nginx/nginx.conf /etc/nginx/sites-available/nutridex.conf
+sudo ln -s /etc/nginx/sites-available/nutridex.conf /etc/nginx/sites-enabled/nutridex.conf
+
+# Remove the default Nginx welcome page if present
+sudo rm -f /etc/nginx/sites-enabled/default
+```
+
+Test the Nginx configuration syntax:
+
+```bash
+sudo nginx -t
+```
+
+Expected output:
+```
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+```
+
+Reload Nginx:
+
+```bash
+sudo systemctl reload nginx
+```
+
+---
+
+## 7. Build and Start the Application
+
+In your project directory (`/home/nutridex/nutridex`), launch the containers:
+
+```bash
+cd /home/nutridex/nutridex
+docker compose up -d --build
+```
+
+### Verify Deployment Status
+
+Verify that both containers are running and healthy:
+
+```bash
+docker compose ps
+```
+
+Expected output:
+```
+NAME                 IMAGE                         STATUS                    PORTS
+nutridex-backend     nutridex-backend              Up (healthy)              8000/tcp
+nutridex-frontend    nutridex-frontend             Up                        127.0.0.1:3000->80/tcp
+```
+
+View live container logs:
+
+```bash
+docker compose logs -f
+```
+
+*(Press `Ctrl+C` to exit logs)*.
+
+---
+
+## 8. Post-Deployment Verification
+
+1. Open your browser and navigate to:
+   `https://nutridex.imivi.dev`
+2. Confirm the SSL padlock is active.
+3. Log in with:
+   - **Username**: `admin`
+   - **Password**: The password you set in `.env` (`DEFAULT_ADMIN_PASSWORD`)
+4. Verify that:
+   - No dummy test users (`user1`, `user2`) appear, confirming `ENV=production` is active.
+   - Food searches, weight entries, and diary entries persist across logouts and browser refreshes.
+
+---
+
+## 9. Maintenance & Operations
+
+### Updating to a New Version
+
+Deploy code updates with:
+
+```bash
+cd /home/nutridex/nutridex
+git pull
+docker compose up -d --build
+```
+
+### Online Database Backups
+
+The SQLite database file is located inside the Docker volume `nutridex-data` at `/app/data/nutridex.db`.
+
+Create a zero-downtime online backup without stopping containers:
+
+```bash
+# Create backups directory
+mkdir -p /home/nutridex/backups
+
+# Safe SQLite snapshot using sqlite3 VACUUM INTO
+docker compose exec backend python3 -c "
+import sqlite3
+with sqlite3.connect('/app/data/nutridex.db') as conn:
+    conn.execute(\"VACUUM INTO '/app/data/backup.db'\")
+"
+docker compose cp backend:/app/data/backup.db /home/nutridex/backups/nutridex-$(date +%Y%m%d_%H%M%S).db
+docker compose exec backend rm -f /app/data/backup.db
+```
+
+### Automatic SSL Certificate Renewal
+
+Certbot automatically runs a systemd renewal timer. Verify the dry run:
+
+```bash
+sudo certbot renew --dry-run
+```
+
+### Docker Disk Cleanup
+
+Periodically prune unused build caches and dangling images:
+
+```bash
+docker image prune -f
+```
+*(Container logs are already capped at 10MB $\times$ 3 files in `docker-compose.yml` to prevent disk exhaustion).*

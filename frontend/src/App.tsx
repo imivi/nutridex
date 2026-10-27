@@ -25,7 +25,10 @@ function App() {
           <Route path="/" component={DiaryPage} />
           <Route path="/stats" component={StatsPage} />
           <Route path="/foods" component={FoodsPage} />
-          <Route path="/weights" component={WeightsPage} />
+          <Route path="/weight" component={WeightsPage} />
+          <Route path="/weights">
+            <Redirect to="/weight" />
+          </Route>
           <Route path="/settings" component={SettingsPage} />
           <Route path="/login" component={AuthPage} />
           <Route>

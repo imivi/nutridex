@@ -273,13 +273,23 @@ docker compose exec backend python create_user.py --username alice --password My
 
 ### Updating to a New Version
 
-Deploy code updates with:
+Deploy code updates manually with:
 
 ```bash
 cd /home/nutridex/nutridex
 git pull
 docker compose up -d --build
 ```
+
+### Automated CI/CD (GitHub Actions)
+
+A GitHub Actions workflow is configured in `.github/workflows/docker-ci.yml`:
+- **Build & Cache on Every Push**: Rebuilds backend and frontend Docker images using Buildx and GitHub Actions layer caching (`type=gha`), publishing them to GitHub Container Registry (`ghcr.io`).
+- **Automatic VPS Deployment (Optional)**: To enable zero-touch deployments on every push to `main`, add these secrets under **GitHub Repository Settings → Secrets and variables → Actions**:
+  - `VPS_HOST`: Your VPS IP or domain (e.g. `203.0.113.10` or `nutridex.imivi.dev`)
+  - `VPS_USERNAME`: `nutridex`
+  - `VPS_SSH_KEY`: The private SSH key matching `/home/nutridex/.ssh/authorized_keys`
+  *(If these secrets are not configured, the deploy step will be skipped automatically without error).*
 
 ### Online Database Backups
 

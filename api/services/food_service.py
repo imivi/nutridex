@@ -184,17 +184,22 @@ def search_fuzzy_foods(
                 score = max(score, 88.0)
 
         if score >= score_cutoff:
-            scored.append((score, 1 if cand["user_id"] is not None else 0, -len(desc), cand))
+            cand_dict = dict(cand)
+            cand_dict["score"] = round(float(score), 1)
+            scored.append((score, 1 if cand["user_id"] is not None else 0, -len(desc), cand_dict))
 
     scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
     return [item[3] for item in scored[:limit]]
+
+
+AUTO_MATCH_SCORE_CUTOFF = 75.0
 
 
 def fuzzy_find_food(
     db: sqlite3.Connection,
     description: str,
     user_id: Optional[int] = None,
-    score_cutoff: float = 40.0,
+    score_cutoff: float = AUTO_MATCH_SCORE_CUTOFF,
 ) -> Optional[dict]:
     matches = search_fuzzy_foods(
         db, description, user_id=user_id, limit=1, score_cutoff=score_cutoff

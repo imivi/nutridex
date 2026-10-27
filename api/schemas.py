@@ -74,6 +74,7 @@ class FoodResponse(BaseModel):
     created_at: str
     modified_at: str
     user_id: Optional[int] = None
+    score: Optional[float] = None
 
 
 class ParsedFoodItemInput(BaseModel):

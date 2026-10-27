@@ -17,6 +17,7 @@ export interface Food {
   created_at: string;
   modified_at: string;
   user_id: number | null;
+  score?: number;
 }
 
 export interface NutrientBreakdown {

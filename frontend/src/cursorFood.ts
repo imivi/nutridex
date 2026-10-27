@@ -84,3 +84,63 @@ export function getActiveFoodUnderCursor(
   }
 }
 
+export interface FoodTextSegment {
+  index: number;
+  foodDescription: string;
+  startIndex: number;
+  endIndex: number;
+}
+
+/**
+ * Parses all ingredient segments in fullText and locates the exact character
+ * boundaries of each candidate food description within fullText.
+ */
+export function getAllFoodSegments(fullText: string): FoodTextSegment[] {
+  if (!fullText) return []
+  const matches = [...fullText.matchAll(/[^,\n]+/g)]
+  const segments: FoodTextSegment[] = []
+
+  for (let idx = 0; idx < matches.length; idx++) {
+    const m = matches[idx]
+    const segStart = m.index ?? 0
+    const segmentText = m[0]
+    const trimmed = segmentText.trim()
+    if (!trimmed) continue
+
+    let candidate = ''
+    try {
+      const parsed = parseIngredient(trimmed)
+      if (parsed && parsed.length > 0 && parsed[0].description) {
+        const desc = parsed[0].description.replace(/^of\s+/i, '').trim()
+        if (desc && desc !== 'g' && desc !== 'grams' && desc !== 'gram') {
+          candidate = desc
+        }
+      }
+    } catch {
+      // fallback
+    }
+
+    if (!candidate) {
+      candidate = trimmed
+        .replace(/^\d+[\s]*(g|grams?|kg|oz|lbs?|ml|l)?(\s+of)?\s*/i, '')
+        .replace(/\s+\d+[\s]*(g|grams?|kg|oz|lbs?|ml|l)?$/i, '')
+        .trim()
+    }
+
+    if (!candidate || candidate.length < 2) continue
+
+    const offsetInSeg = segmentText.indexOf(candidate)
+    const startIndex = offsetInSeg >= 0 ? segStart + offsetInSeg : segStart
+    const endIndex = startIndex + candidate.length
+
+    segments.push({
+      index: idx,
+      foodDescription: candidate,
+      startIndex,
+      endIndex,
+    })
+  }
+
+  return segments
+}
+

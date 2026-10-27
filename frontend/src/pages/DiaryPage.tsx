@@ -3,7 +3,11 @@ import { Link } from 'wouter'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api'
 import { parseNaturalFoodText, replaceFoodDescriptionInText } from '../utils/parser'
-import { getActiveFoodUnderCursor, type ActiveWordSegment } from '../cursorFood'
+import {
+  getActiveFoodUnderCursor,
+  getAllFoodSegments,
+  type ActiveWordSegment,
+} from '../cursorFood'
 import { useAuth } from '../store/authStore'
 import { getTodayString, shiftDateString, formatFriendlyDate } from '../utils/date'
 import type { DayLogResponse, SyncPayload, Food, WeightRecord, TargetRecord } from '../types'
@@ -566,17 +570,106 @@ export function DiaryPage() {
           {/* Textarea Container with Shadow Highlight Backdrop */}
           <div className={styles.editorContainer}>
             <div ref={backdropRef} className={styles.backdrop} aria-hidden="true">
-              {isTextareaFocused && activeSegment && activeSegment.startIndex >= 0 ? (
-                <>
-                  <span>{textInput.slice(0, activeSegment.startIndex)}</span>
-                  <mark className={styles.activeFoodMark}>
-                    {textInput.slice(activeSegment.startIndex, activeSegment.endIndex)}
-                  </mark>
-                  <span>{textInput.slice(activeSegment.endIndex)}</span>
-                </>
-              ) : (
-                <span>{textInput}</span>
-              )}
+              {(() => {
+                // High confidence threshold is 75%
+                const isCursorHighConfidence =
+                  cursorMatches.length > 0 && (cursorMatches[0].score ?? 100) >= 75
+
+                // All parsed food segments in the text input
+                const allSegments = getAllFoodSegments(textInput)
+
+                interface BackdropSpan {
+                  startIndex: number
+                  endIndex: number
+                  className: string
+                }
+
+                const backdropSpans: BackdropSpan[] = []
+
+                allSegments.forEach((seg) => {
+                  const isActive =
+                    isTextareaFocused &&
+                    activeSegment &&
+                    activeSegment.startIndex >= 0 &&
+                    Math.max(activeSegment.startIndex, seg.startIndex) <
+                      Math.min(activeSegment.endIndex, seg.endIndex)
+
+                  if (isActive) {
+                    backdropSpans.push({
+                      startIndex: seg.startIndex,
+                      endIndex: seg.endIndex,
+                      className: isCursorHighConfidence
+                        ? styles.activeFoodMark
+                        : styles.lowConfidenceActiveMark,
+                    })
+                  } else {
+                    const dayItem = dayData?.items?.[seg.index]
+                    // Highlight in yellow if food item has low confidence or is unmatched
+                    if (dayItem && dayItem.food_id == null) {
+                      backdropSpans.push({
+                        startIndex: seg.startIndex,
+                        endIndex: seg.endIndex,
+                        className: styles.lowConfidenceMark,
+                      })
+                    }
+                  }
+                })
+
+                // Handle active cursor segment fallback if not matched to an existing allSegments entry
+                if (
+                  isTextareaFocused &&
+                  activeSegment &&
+                  activeSegment.startIndex >= 0 &&
+                  !backdropSpans.some(
+                    (s) =>
+                      Math.max(s.startIndex, activeSegment.startIndex) <
+                      Math.min(s.endIndex, activeSegment.endIndex)
+                  )
+                ) {
+                  backdropSpans.push({
+                    startIndex: activeSegment.startIndex,
+                    endIndex: activeSegment.endIndex,
+                    className: isCursorHighConfidence
+                      ? styles.activeFoodMark
+                      : styles.lowConfidenceActiveMark,
+                  })
+                }
+
+                backdropSpans.sort((a, b) => a.startIndex - b.startIndex)
+
+                const elements: React.ReactNode[] = []
+                let lastIndex = 0
+
+                for (let i = 0; i < backdropSpans.length; i++) {
+                  const span = backdropSpans[i]
+                  if (span.startIndex > lastIndex) {
+                    elements.push(
+                      <span key={`text-${lastIndex}`}>
+                        {textInput.slice(lastIndex, span.startIndex)}
+                      </span>
+                    )
+                  }
+                  elements.push(
+                    <mark
+                      key={`mark-${span.startIndex}-${i}`}
+                      className={span.className}
+                    >
+                      {textInput.slice(span.startIndex, span.endIndex)}
+                    </mark>
+                  )
+                  lastIndex = Math.max(lastIndex, span.endIndex)
+                }
+
+                if (lastIndex < textInput.length) {
+                  elements.push(
+                    <span key={`text-${lastIndex}`}>
+                      {textInput.slice(lastIndex)}
+                    </span>
+                  )
+                }
+
+                return elements.length > 0 ? elements : <span>{textInput}</span>
+              })()}
             </div>
 
             <textarea
@@ -621,22 +714,32 @@ export function DiaryPage() {
                 <div className={styles.cursorMatchesList}>
                   {cursorMatches.map((food, idx) => {
                     const isBestMatch = idx === 0
+                    const isConfidenceHigh = (food.score ?? 100) >= 75
                     return (
                       <button
                         key={food.id}
                         type="button"
-                        className={`${styles.cursorMatchPill} ${isBestMatch ? styles.cursorMatchPillBest : ''}`}
+                        className={`${styles.cursorMatchPill} ${
+                          isBestMatch && isConfidenceHigh ? styles.cursorMatchPillBest : ''
+                        } ${!isConfidenceHigh ? styles.cursorMatchPillLowConfidence : ''}`}
                         onClick={() => handleSelectCursorMatch(food)}
                         title={
-                          isBestMatch
-                            ? `Currently selected best match: ${food.description} (${food.calories_100g} kcal/100g)`
+                          isBestMatch && isConfidenceHigh
+                            ? `Best high-confidence match: ${food.description} (${food.calories_100g} kcal/100g)`
+                            : !isConfidenceHigh
+                            ? `Low confidence match (${food.score ? Math.round(food.score) : 0}%): ${food.description} (${food.calories_100g} kcal/100g)`
                             : `Click to insert ${food.description} (${food.calories_100g} kcal/100g)`
                         }
                       >
                         <div className={styles.pillLeft}>
                           <span className={styles.pillName}>{food.description}</span>
-                          {isBestMatch && (
+                          {isBestMatch && isConfidenceHigh && (
                             <span className={styles.bestMatchBadge}>✓ Best match</span>
+                          )}
+                          {!isConfidenceHigh && (
+                            <span className={styles.lowConfidenceBadge}>
+                              Low match {food.score ? `(${Math.round(food.score)}%)` : ''}
+                            </span>
                           )}
                         </div>
                         <span className={styles.pillCalories}>{food.calories_100g} kcal</span>
@@ -656,84 +759,66 @@ export function DiaryPage() {
           <h3 className={styles.cardTitle}>Item Breakdown</h3>
         </div>
 
-        {!dayData?.items || dayData.items.length === 0 ? (
-          <p className={styles.emptyState}>No items parsed for this day yet.</p>
-        ) : (
-          <div className={styles.tableWrapper}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Food Description</th>
-                  <th>Amount</th>
-                  <th className={styles.thCalorie}>Calories</th>
-                  <th className={styles.thCarbs}>Carbs</th>
-                  <th className={styles.thProtein}>Protein</th>
-                  <th className={styles.thFats}>Fats</th>
-                  <th className={styles.thFiber}>Fiber</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dayData.items.map((item, index) => {
-                  const suggestions = item.suggestions || []
+        {(() => {
+          const matchedItems = (dayData?.items || [])
+            .map((item, originalIndex) => ({ ...item, originalIndex }))
+            .filter((item) => Boolean(item.food_id))
 
-                  // Calculate percentages relative to the daily totals
-                  const calPct =
-                    item.nutrients && totalNutrients.calories > 0
-                      ? Math.min(100, Math.round((item.nutrients.calories / totalNutrients.calories) * 100))
-                      : 0
+          if (matchedItems.length === 0) {
+            return (
+              <p className={styles.emptyState}>No matched items for this day yet.</p>
+            )
+          }
 
-                  const carbsPct =
-                    item.nutrients && totalNutrients.carbs > 0
-                      ? Math.min(100, Math.round((item.nutrients.carbs / totalNutrients.carbs) * 100))
-                      : 0
+          return (
+            <div className={styles.tableWrapper}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Food Description</th>
+                    <th>Amount</th>
+                    <th className={styles.thCalorie}>Calories</th>
+                    <th className={styles.thCarbs}>Carbs</th>
+                    <th className={styles.thProtein}>Protein</th>
+                    <th className={styles.thFats}>Fats</th>
+                    <th className={styles.thFiber}>Fiber</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {matchedItems.map((item) => {
+                    const suggestions = item.suggestions || []
 
-                  const proteinPct =
-                    item.nutrients && totalNutrients.protein > 0
-                      ? Math.min(100, Math.round((item.nutrients.protein / totalNutrients.protein) * 100))
-                      : 0
+                    // Calculate percentages relative to the daily totals
+                    const calPct =
+                      item.nutrients && totalNutrients.calories > 0
+                        ? Math.min(100, Math.round((item.nutrients.calories / totalNutrients.calories) * 100))
+                        : 0
 
-                  const fatsPct =
-                    item.nutrients && totalNutrients.fats > 0
-                      ? Math.min(100, Math.round((item.nutrients.fats / totalNutrients.fats) * 100))
-                      : 0
+                    const carbsPct =
+                      item.nutrients && totalNutrients.carbs > 0
+                        ? Math.min(100, Math.round((item.nutrients.carbs / totalNutrients.carbs) * 100))
+                        : 0
 
-                  const fiberPct =
-                    item.nutrients && totalNutrients.fiber > 0
-                      ? Math.min(100, Math.round((item.nutrients.fiber / totalNutrients.fiber) * 100))
-                      : 0
+                    const proteinPct =
+                      item.nutrients && totalNutrients.protein > 0
+                        ? Math.min(100, Math.round((item.nutrients.protein / totalNutrients.protein) * 100))
+                        : 0
 
-                  return (
-                    <tr key={item.id ?? index}>
-                      <td className={styles.foodName}>
-                        {item.description || item.raw_description || 'Unknown item'}
-                        {!item.food_id ? (
-                          <div className={styles.unmatchedBox}>
-                            <span className={styles.unmatchedTag}>unmatched</span>
-                            {suggestions.length > 0 && (
-                              <div className={styles.suggestionRow}>
-                                <span>Did you mean:</span>
-                                {suggestions.map((s) => (
-                                  <button
-                                    key={s.id}
-                                    type="button"
-                                    className={styles.suggestionPill}
-                                    onClick={(e) => {
-                                      e.stopPropagation()
-                                      handleAcceptSuggestion(
-                                        index,
-                                        item.raw_description || item.description || '',
-                                        s.description
-                                      )
-                                    }}
-                                  >
-                                    {s.description}
-                                  </button>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          suggestions.length > 0 && (
+                    const fatsPct =
+                      item.nutrients && totalNutrients.fats > 0
+                        ? Math.min(100, Math.round((item.nutrients.fats / totalNutrients.fats) * 100))
+                        : 0
+
+                    const fiberPct =
+                      item.nutrients && totalNutrients.fiber > 0
+                        ? Math.min(100, Math.round((item.nutrients.fiber / totalNutrients.fiber) * 100))
+                        : 0
+
+                    return (
+                      <tr key={item.id ?? item.originalIndex}>
+                        <td className={styles.foodName}>
+                          {item.description || item.raw_description || 'Unknown item'}
+                          {suggestions.length > 0 && (
                             <div className={styles.unmatchedBox}>
                               <div className={styles.suggestionRow}>
                                 <span>Alternatives:</span>
@@ -745,7 +830,7 @@ export function DiaryPage() {
                                     onClick={(e) => {
                                       e.stopPropagation()
                                       handleAcceptSuggestion(
-                                        index,
+                                        item.originalIndex,
                                         item.raw_description || item.description || '',
                                         s.description
                                       )
@@ -756,122 +841,122 @@ export function DiaryPage() {
                                 ))}
                               </div>
                             </div>
-                          )
-                        )}
-                      </td>
-                      <td>{item.grams}g</td>
+                          )}
+                        </td>
+                        <td>{item.grams}g</td>
 
-                      {/* Calories */}
-                      <td>
-                        {item.nutrients ? (
-                          <div className={styles.cellProgressWrapper}>
-                            <div className={styles.cellValueRow}>
-                              <span className={styles.calorieCell}>
-                                {Math.round(item.nutrients.calories)} kcal
-                              </span>
+                        {/* Calories */}
+                        <td>
+                          {item.nutrients ? (
+                            <div className={styles.cellProgressWrapper}>
+                              <div className={styles.cellValueRow}>
+                                <span className={styles.calorieCell}>
+                                  {Math.round(item.nutrients.calories)} kcal
+                                </span>
+                              </div>
+                              <div className={styles.cellProgressBarTrack}>
+                                <div
+                                  className={`${styles.cellProgressBarFill} ${styles.calorieProgressFill}`}
+                                  style={{ width: `${calPct}%` }}
+                                />
+                              </div>
                             </div>
-                            <div className={styles.cellProgressBarTrack}>
-                              <div
-                                className={`${styles.cellProgressBarFill} ${styles.calorieProgressFill}`}
-                                style={{ width: `${calPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        ) : (
-                          '-'
-                        )}
-                      </td>
+                          ) : (
+                            '-'
+                          )}
+                        </td>
 
-                      {/* Carbs */}
-                      <td>
-                        {item.nutrients ? (
-                          <div className={styles.cellProgressWrapper}>
-                            <div className={styles.cellValueRow}>
-                              <span className={styles.carbsCell}>
-                                {formatNutrientInt(item.nutrients.carbs)} g
-                              </span>
+                        {/* Carbs */}
+                        <td>
+                          {item.nutrients ? (
+                            <div className={styles.cellProgressWrapper}>
+                              <div className={styles.cellValueRow}>
+                                <span className={styles.carbsCell}>
+                                  {formatNutrientInt(item.nutrients.carbs)} g
+                                </span>
+                              </div>
+                              <div className={styles.cellProgressBarTrack}>
+                                <div
+                                  className={`${styles.cellProgressBarFill} ${styles.carbsProgressFill}`}
+                                  style={{ width: `${carbsPct}%` }}
+                                />
+                              </div>
                             </div>
-                            <div className={styles.cellProgressBarTrack}>
-                              <div
-                                className={`${styles.cellProgressBarFill} ${styles.carbsProgressFill}`}
-                                style={{ width: `${carbsPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        ) : (
-                          '-'
-                        )}
-                      </td>
+                          ) : (
+                            '-'
+                          )}
+                        </td>
 
-                      {/* Protein */}
-                      <td>
-                        {item.nutrients ? (
-                          <div className={styles.cellProgressWrapper}>
-                            <div className={styles.cellValueRow}>
-                              <span className={styles.proteinCell}>
-                                {formatNutrientInt(item.nutrients.protein)} g
-                              </span>
+                        {/* Protein */}
+                        <td>
+                          {item.nutrients ? (
+                            <div className={styles.cellProgressWrapper}>
+                              <div className={styles.cellValueRow}>
+                                <span className={styles.proteinCell}>
+                                  {formatNutrientInt(item.nutrients.protein)} g
+                                </span>
+                              </div>
+                              <div className={styles.cellProgressBarTrack}>
+                                <div
+                                  className={`${styles.cellProgressBarFill} ${styles.proteinProgressFill}`}
+                                  style={{ width: `${proteinPct}%` }}
+                                />
+                              </div>
                             </div>
-                            <div className={styles.cellProgressBarTrack}>
-                              <div
-                                className={`${styles.cellProgressBarFill} ${styles.proteinProgressFill}`}
-                                style={{ width: `${proteinPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        ) : (
-                          '-'
-                        )}
-                      </td>
+                          ) : (
+                            '-'
+                          )}
+                        </td>
 
-                      {/* Fats */}
-                      <td>
-                        {item.nutrients ? (
-                          <div className={styles.cellProgressWrapper}>
-                            <div className={styles.cellValueRow}>
-                              <span className={styles.fatsCell}>
-                                {formatNutrientInt(item.nutrients.fats)} g
-                              </span>
+                        {/* Fats */}
+                        <td>
+                          {item.nutrients ? (
+                            <div className={styles.cellProgressWrapper}>
+                              <div className={styles.cellValueRow}>
+                                <span className={styles.fatsCell}>
+                                  {formatNutrientInt(item.nutrients.fats)} g
+                                </span>
+                              </div>
+                              <div className={styles.cellProgressBarTrack}>
+                                <div
+                                  className={`${styles.cellProgressBarFill} ${styles.fatsProgressFill}`}
+                                  style={{ width: `${fatsPct}%` }}
+                                />
+                              </div>
                             </div>
-                            <div className={styles.cellProgressBarTrack}>
-                              <div
-                                className={`${styles.cellProgressBarFill} ${styles.fatsProgressFill}`}
-                                style={{ width: `${fatsPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        ) : (
-                          '-'
-                        )}
-                      </td>
+                          ) : (
+                            '-'
+                          )}
+                        </td>
 
-                      {/* Fiber */}
-                      <td>
-                        {item.nutrients ? (
-                          <div className={styles.cellProgressWrapper}>
-                            <div className={styles.cellValueRow}>
-                              <span className={styles.fiberCell}>
-                                {formatNutrientInt(item.nutrients.fiber)} g
-                              </span>
+                        {/* Fiber */}
+                        <td>
+                          {item.nutrients ? (
+                            <div className={styles.cellProgressWrapper}>
+                              <div className={styles.cellValueRow}>
+                                <span className={styles.fiberCell}>
+                                  {formatNutrientInt(item.nutrients.fiber)} g
+                                </span>
+                              </div>
+                              <div className={styles.cellProgressBarTrack}>
+                                <div
+                                  className={`${styles.cellProgressBarFill} ${styles.fiberProgressFill}`}
+                                  style={{ width: `${fiberPct}%` }}
+                                />
+                              </div>
                             </div>
-                            <div className={styles.cellProgressBarTrack}>
-                              <div
-                                className={`${styles.cellProgressBarFill} ${styles.fiberProgressFill}`}
-                                style={{ width: `${fiberPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        ) : (
-                          '-'
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+                          ) : (
+                            '-'
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
+        })()}
       </section>
 
       {/* Weight Logging Modal */}

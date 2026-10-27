@@ -283,13 +283,52 @@ docker compose up -d --build
 
 ### Automated CI/CD (GitHub Actions)
 
-A GitHub Actions workflow is configured in `.github/workflows/docker-ci.yml`:
-- **Build & Cache on Every Push**: Rebuilds backend and frontend Docker images using Buildx and GitHub Actions layer caching (`type=gha`), publishing them to GitHub Container Registry (`ghcr.io`).
-- **Automatic VPS Deployment (Optional)**: To enable zero-touch deployments on every push to `main`, add these secrets under **GitHub Repository Settings → Secrets and variables → Actions**:
-  - `VPS_HOST`: Your VPS IP or domain (e.g. `203.0.113.10` or `nutridex.imivi.dev`)
-  - `VPS_USERNAME`: `nutridex`
-  - `VPS_SSH_KEY`: The private SSH key matching `/home/nutridex/.ssh/authorized_keys`
-  *(If these secrets are not configured, the deploy step will be skipped automatically without error).*
+A GitHub Actions workflow is configured in [`.github/workflows/continuous-deployment.yml`](.github/workflows/continuous-deployment.yml):
+- **Build & Cache on Every Push**: Builds backend and frontend Docker images with Docker Buildx and GitHub Actions cache (`type=gha`), pushing them to GitHub Container Registry (`ghcr.io`).
+- **Automatic VPS Deployment (Optional)**: When code is pushed to `main`, the `deploy` job connects to your VPS over SSH, pulls the latest code into `/home/nutridex/nutridex`, and runs `docker compose up -d --build`.
+
+#### GitHub Secrets Configuration
+
+To enable zero-touch deployment to your VPS, navigate in GitHub to:
+**Repository Settings → Secrets and variables → Actions → Repository secrets → New repository secret**
+
+| Secret Name | Required? | Default | Description & Example |
+| :--- | :--- | :--- | :--- |
+| `VPS_HOST` | **Required** | *None* | The public IPv4 address or domain of your VPS (e.g. `203.0.113.10` or `nutridex.imivi.dev`). If not set, remote deployment is skipped automatically without error. |
+| `VPS_SSH_KEY` | **Required** | *None* | The **private** SSH key used by GitHub Actions to log into the VPS (see key generation steps below). Must include full headers (`-----BEGIN ...-----` and `-----END ...-----`). |
+| `VPS_USERNAME` | Optional | `nutridex` | The SSH username on the VPS. Defaults to `nutridex` if omitted. |
+| `VPS_PORT` | Optional | `22` | The SSH port on the VPS. Defaults to `22` if omitted. |
+
+> [!NOTE]
+> **`GITHUB_TOKEN`** is referenced in the workflow for authenticating with GitHub Container Registry (`ghcr.io`). GitHub provisions and rotates this token automatically; **no manual secret configuration is needed**.
+
+#### Generating a Dedicated SSH Deployment Key
+
+It is best practice to generate a dedicated SSH key pair exclusively for GitHub Actions rather than using your personal SSH key:
+
+1. **On the VPS (as the `nutridex` user)**, generate an Ed25519 key pair:
+   ```bash
+   ssh-keygen -t ed25519 -C "github-actions-deploy" -f ~/.ssh/github_actions_deploy -N ""
+   ```
+
+2. **Add the public key to authorized keys:**
+   ```bash
+   cat ~/.ssh/github_actions_deploy.pub >> ~/.ssh/authorized_keys
+   chmod 600 ~/.ssh/authorized_keys
+   ```
+
+3. **Display the private key:**
+   ```bash
+   cat ~/.ssh/github_actions_deploy
+   ```
+
+4. **Add to GitHub Secrets:**
+   - Copy the entire output (including `-----BEGIN OPENSSH PRIVATE KEY-----` and `-----END OPENSSH PRIVATE KEY-----`).
+   - In GitHub repository settings, create the secret named `VPS_SSH_KEY` and paste the private key.
+   - Remove the temporary private key file on the VPS:
+     ```bash
+     rm ~/.ssh/github_actions_deploy ~/.ssh/github_actions_deploy.pub
+     ```
 
 ### Online Database Backups
 

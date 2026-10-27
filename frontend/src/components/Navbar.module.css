@@ -5,12 +5,16 @@
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  padding: 1.15rem 0;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.navBarTop {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.25rem 0;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid #f1f5f9;
+  width: 100%;
 }
 
 .titleArea {
@@ -55,7 +59,7 @@
   color: #16a34a;
 }
 
-.navLinks {
+.desktopNavLinks {
   display: flex;
   gap: 1.5rem;
 }
@@ -79,7 +83,7 @@
   border-bottom-color: #16a34a;
 }
 
-.userBar {
+.desktopUserBar {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -105,6 +109,7 @@
   padding: 0.3rem 0.5rem;
   font-size: 0.85rem;
   font-weight: 500;
+  cursor: pointer;
   transition: color 0.15s ease;
 }
 
@@ -128,4 +133,100 @@
 .loginBtn:hover {
   background: #15803d;
   box-shadow: 0 2px 4px rgba(22, 163, 74, 0.3);
+}
+
+.mobileMenuBtn {
+  display: none;
+  background: transparent;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.45rem;
+  color: #334155;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.mobileMenuBtn:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+/* Mobile dropdown menu */
+.mobileMenu {
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.22s ease,
+              padding 0.28s ease,
+              margin 0.28s ease;
+}
+
+@media (max-width: 840px) {
+  .desktopNavLinks,
+  .desktopUserBar {
+    display: none;
+  }
+
+  .mobileMenuBtn {
+    display: inline-flex;
+  }
+
+  .mobileMenu {
+    display: flex;
+  }
+
+  .mobileMenuOpen {
+    max-height: 420px;
+    opacity: 1;
+    padding-top: 1rem;
+    border-top: 1px solid #f1f5f9;
+    margin-top: 0.85rem;
+  }
+
+  .mobileNavLinks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .mobileNavLink {
+    display: block;
+    padding: 0.65rem 0.85rem;
+    color: #475569;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.15s ease;
+  }
+
+  .mobileNavLink:hover {
+    background: #f8fafc;
+    color: #16a34a;
+  }
+
+  .mobileNavLinkActive {
+    background: #f0fdf4;
+    color: #15803d;
+    font-weight: 600;
+  }
+
+  .mobileUserBar {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed #e2e8f0;
+  }
+
+  .mobileUserRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0.25rem;
+  }
 }

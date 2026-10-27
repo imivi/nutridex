@@ -383,9 +383,15 @@
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-top: 3px solid #16a34a;
-  border-radius: 10px;
-  padding: 1.25rem 1.5rem;
+  border-radius: 8px;
+  padding: 0.85rem 1.25rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+@media (max-width: 768px) {
+  .summaryCard {
+    padding: 0.65rem 0.75rem;
+  }
 }
 
 .summaryHeader {
@@ -420,18 +426,18 @@
 }
 
 .targetSubtext {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 500;
   color: #94a3b8;
 }
 
 .macroProgressBarTrack {
   width: 100%;
-  height: 5px;
+  height: 4px;
   background: #f1f5f9;
   border-radius: 999px;
   overflow: hidden;
-  margin-top: 0.35rem;
+  margin-top: 0.25rem;
 }
 
 .macroProgressBarFill {
@@ -486,61 +492,113 @@
 /* Macro Summary: cohesive horizontal row inside single card */
 .macroSummary {
   display: grid;
-  grid-template-columns: 1.4fr repeat(4, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: 1.35fr repeat(4, 1fr);
+  gap: 1rem;
   align-items: center;
-}
-
-@media (max-width: 768px) {
-  .macroSummary {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-  }
 }
 
 .macroBox {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
+  min-width: 0;
 }
 
 .macroHighlight {
   border-right: 1px solid #f1f5f9;
-  padding-right: 0.75rem;
-}
-
-@media (max-width: 768px) {
-  .macroHighlight {
-    border-right: none;
-    padding-right: 0;
-  }
+  padding-right: 0.85rem;
 }
 
 .macroLabel {
-  font-size: 0.725rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #64748b;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .macroVal {
-  font-size: 1.65rem;
+  font-size: 1.4rem;
   font-weight: 700;
   color: #0284c7;
   letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .unit {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 500;
   color: #64748b;
 }
 
 .macroValSmall {
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   font-weight: 600;
   color: #1e293b;
+  line-height: 1.2;
+}
+
+@media (max-width: 768px) {
+  .macroSummary {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.45rem;
+    align-items: start;
+  }
+
+  .macroHighlight {
+    grid-column: 1 / -1;
+    border-right: none;
+    border-bottom: 1px solid #f1f5f9;
+    padding-right: 0;
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.15rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    row-gap: 0.2rem;
+  }
+
+  .macroHighlight .macroLabel {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 0.65rem;
+  }
+
+  .macroHighlight .macroVal {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    font-size: 1.1rem;
+  }
+
+  .macroHighlight .macroProgressBarTrack {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 0.1rem;
+    height: 4px;
+  }
+
+  .macroLabel {
+    font-size: 0.625rem;
+  }
+
+  .macroValSmall {
+    font-size: 0.95rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem;
+  }
+
+  .macroProgressBarTrack {
+    height: 3px;
+    margin-top: 0.2rem;
+  }
 }
 
 /* Color-coded nutrients: fiber=green, fats=purple, carbs=yellow/amber, protein=red */
@@ -689,10 +747,35 @@
   100% { transform: scale(0.9); opacity: 0.5; }
 }
 
-/* Cursor suggestions panel to the right of the textarea */
+/* Cursor suggestions panel to the right of the textarea (sliding animation) */
 .cursorSuggestionsContainer {
-  width: 420px;
+  width: 0;
+  max-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
   flex-shrink: 0;
+  margin-left: -1.25rem;
+  pointer-events: none;
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              max-width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.22s ease,
+              visibility 0.28s;
+}
+
+.cursorSuggestionsVisible {
+  width: 420px;
+  max-width: 420px;
+  opacity: 1;
+  visibility: visible;
+  margin-left: 0;
+  pointer-events: auto;
+}
+
+.cursorSuggestionsCard {
+  width: 420px;
+  box-sizing: border-box;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-top: 3px solid #16a34a;
@@ -701,22 +784,44 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  animation: fadeIn 0.15s ease-out;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   max-height: 220px;
   overflow-y: auto;
+  transform: translateX(18px);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cursorSuggestionsVisible .cursorSuggestionsCard {
+  transform: translateX(0);
 }
 
 @media (max-width: 768px) {
   .cursorSuggestionsContainer {
     width: 100%;
-    max-height: none;
+    max-width: 100%;
+    max-height: 0;
+    margin-left: 0;
+    margin-top: -1.25rem;
+    transition: max-height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                margin 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.22s ease,
+                visibility 0.28s;
   }
-}
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-2px); }
-  to { opacity: 1; transform: translateY(0); }
+  .cursorSuggestionsVisible {
+    max-height: 280px;
+    margin-top: 0;
+  }
+
+  .cursorSuggestionsCard {
+    width: 100%;
+    max-height: 240px;
+    transform: translateY(-10px);
+  }
+
+  .cursorSuggestionsVisible .cursorSuggestionsCard {
+    transform: translateY(0);
+  }
 }
 
 .cursorSuggestionsHeader {
@@ -978,6 +1083,12 @@
   flex-direction: column;
   gap: 0.25rem;
   margin-top: 0.2rem;
+}
+
+@media (max-width: 768px) {
+  .unmatchedBox {
+    display: none;
+  }
 }
 
 .unmatchedTag {

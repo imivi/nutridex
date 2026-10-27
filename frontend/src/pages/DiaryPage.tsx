@@ -116,6 +116,17 @@ export function DiaryPage() {
   const normalizedCandidate = activeCandidate ? debouncedCandidate.toLowerCase() : ''
   const isDebouncing = activeCandidate.toLowerCase() !== normalizedCandidate
 
+  // Cached candidate text to maintain smooth text during slide-out transitions
+  const [cachedCandidate, setCachedCandidate] = useState('')
+  useEffect(() => {
+    if (activeSegment?.foodDescriptionCandidate) {
+      setCachedCandidate(activeSegment.foodDescriptionCandidate)
+    }
+  }, [activeSegment?.foodDescriptionCandidate])
+
+  const displayCandidate = activeSegment?.foodDescriptionCandidate || cachedCandidate
+  const isSuggestionsOpen = Boolean(isTextareaFocused && activeSegment)
+
   // Query and cache suggestions with React Query (cached per unique food query text)
   const {
     data: cursorMatches = [],
@@ -692,15 +703,18 @@ export function DiaryPage() {
             />
           </div>
 
-          {/* Live fuzzy matching suggestions to the right of the textarea (hidden when textarea is not focused) */}
-          {isTextareaFocused && activeSegment && (
-            <div
-              className={styles.cursorSuggestionsContainer}
-              onMouseDown={(e) => e.preventDefault()}
-            >
+          {/* Live fuzzy matching suggestions to the right of the textarea (sliding animation) */}
+          <div
+            className={`${styles.cursorSuggestionsContainer} ${
+              isSuggestionsOpen ? styles.cursorSuggestionsVisible : ''
+            }`}
+            aria-hidden={!isSuggestionsOpen}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            <div className={styles.cursorSuggestionsCard}>
               <div className={styles.cursorSuggestionsHeader}>
                 <span className={styles.cursorQueryLabel}>
-                  Suggestions for <strong>&ldquo;{activeSegment.foodDescriptionCandidate}&rdquo;</strong>:
+                  Suggestions for <strong>&ldquo;{displayCandidate}&rdquo;</strong>:
                 </span>
               </div>
 
@@ -749,7 +763,7 @@ export function DiaryPage() {
                 </div>
               )}
             </div>
-          )}
+          </div>
         </div>
       </section>
 

@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'wouter'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../store/authStore'
@@ -7,72 +8,162 @@ export function Navbar() {
   const [location] = useLocation()
   const { user, logout } = useAuth()
   const queryClient = useQueryClient()
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+
+  // Automatically close mobile menu on route change
+  useEffect(() => {
+    setIsMobileMenuOpen(false)
+  }, [location])
 
   const handleLogout = async () => {
+    setIsMobileMenuOpen(false)
     await logout()
     queryClient.clear()
   }
 
+  const navItems = [
+    { href: '/', label: 'Diary' },
+    { href: '/stats', label: 'Statistics' },
+    { href: '/foods', label: 'Foods' },
+    { href: '/weights', label: 'Weights' },
+    { href: '/settings', label: 'Settings' },
+  ]
+
   return (
     <header className={styles.header}>
-      <div className={styles.titleArea}>
-        <Link href="/" className={styles.brandLink}>
-          <img src="/clover.svg" alt="Nutridex" className={styles.brandLogo} />
-          <h1 className={styles.brandTitle}>
-            Nutri<span className={styles.brandAccent}>dex</span>
-          </h1>
-        </Link>
-        <nav className={styles.navLinks}>
+      <div className={styles.navBarTop}>
+        <div className={styles.titleArea}>
           <Link
             href="/"
-            className={`${styles.navLink} ${location === '/' ? styles.navLinkActive : ''}`}
+            className={styles.brandLink}
+            onClick={() => setIsMobileMenuOpen(false)}
           >
-            Diary
+            <img src="/clover.svg" alt="Nutridex" className={styles.brandLogo} />
+            <h1 className={styles.brandTitle}>
+              Nutri<span className={styles.brandAccent}>dex</span>
+            </h1>
           </Link>
-          <Link
-            href="/stats"
-            className={`${styles.navLink} ${location === '/stats' ? styles.navLinkActive : ''}`}
-          >
-            Statistics
-          </Link>
-          <Link
-            href="/foods"
-            className={`${styles.navLink} ${location === '/foods' ? styles.navLinkActive : ''}`}
-          >
-            Foods
-          </Link>
-          <Link
-            href="/weights"
-            className={`${styles.navLink} ${location === '/weights' ? styles.navLinkActive : ''}`}
-          >
-            Weights
-          </Link>
-          <Link
-            href="/settings"
-            className={`${styles.navLink} ${location === '/settings' ? styles.navLinkActive : ''}`}
-          >
-            Settings
-          </Link>
-        </nav>
+
+          {/* Desktop Navigation Links */}
+          <nav className={styles.desktopNavLinks}>
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${styles.navLink} ${
+                  location === item.href ? styles.navLinkActive : ''
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        {/* Desktop User Bar */}
+        <div className={styles.desktopUserBar}>
+          {user ? (
+            <>
+              <span className={styles.badge}>👤 {user.username}</span>
+              <button
+                type="button"
+                className={styles.logoutBtn}
+                onClick={handleLogout}
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <Link href="/login" className={styles.loginBtn}>
+              Sign in
+            </Link>
+          )}
+        </div>
+
+        {/* Mobile Hamburger Menu Toggle Button */}
+        <button
+          type="button"
+          className={styles.mobileMenuBtn}
+          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+          aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={isMobileMenuOpen}
+        >
+          {isMobileMenuOpen ? (
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          ) : (
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+            </svg>
+          )}
+        </button>
       </div>
 
-      <div className={styles.userBar}>
-        {user ? (
-          <>
-            <span className={styles.badge}>👤 {user.username}</span>
-            <button
-              type="button"
-              className={styles.logoutBtn}
-              onClick={handleLogout}
+      {/* Mobile Collapsible Navigation Menu */}
+      <div
+        className={`${styles.mobileMenu} ${
+          isMobileMenuOpen ? styles.mobileMenuOpen : ''
+        }`}
+      >
+        <nav className={styles.mobileNavLinks}>
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`${styles.mobileNavLink} ${
+                location === item.href ? styles.mobileNavLinkActive : ''
+              }`}
+              onClick={() => setIsMobileMenuOpen(false)}
             >
-              Sign out
-            </button>
-          </>
-        ) : (
-          <Link href="/login" className={styles.loginBtn}>
-            Sign in
-          </Link>
-        )}
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className={styles.mobileUserBar}>
+          {user ? (
+            <div className={styles.mobileUserRow}>
+              <span className={styles.badge}>👤 {user.username}</span>
+              <button
+                type="button"
+                className={styles.logoutBtn}
+                onClick={handleLogout}
+              >
+                Sign out
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className={styles.loginBtn}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Sign in
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   )

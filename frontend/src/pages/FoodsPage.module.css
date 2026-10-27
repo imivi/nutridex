@@ -210,10 +210,11 @@
   background-color: rgba(15, 23, 42, 0.3);
   backdrop-filter: blur(2px);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   z-index: 1000;
-  padding: 1.25rem;
+  padding: 5rem 1.25rem 2rem 1.25rem;
+  overflow-y: auto;
   animation: fadeIn 0.15s ease-out;
 }
 
@@ -225,7 +226,7 @@
   max-width: 500px;
   padding: 1.75rem;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
-  animation: slideUp 0.18s ease-out;
+  animation: slideDown 0.18s ease-out;
 }
 
 @keyframes fadeIn {
@@ -233,9 +234,9 @@
   to { opacity: 1; }
 }
 
-@keyframes slideUp {
+@keyframes slideDown {
   from {
-    transform: translateY(10px) scale(0.99);
+    transform: translateY(-10px) scale(0.99);
     opacity: 0;
   }
   to {

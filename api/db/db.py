@@ -49,12 +49,23 @@ def run_sql_script(db_path: Path, script_path: Path) -> None:
         conn.commit()
 
 
+def run_migrations() -> None:
+    """Run all pending database migrations via Alembic up to head."""
+    from alembic.config import Config
+    from alembic import command
+
+    alembic_ini_path = API_DIR.parent / "alembic.ini"
+    alembic_cfg = Config(str(alembic_ini_path))
+    alembic_cfg.set_main_option("script_location", str(API_DIR.parent / "alembic"))
+    command.upgrade(alembic_cfg, "head")
+
+
 def init_and_seed_db() -> None:
     with sqlite3.connect(DB_PATH, check_same_thread=False, timeout=15.0) as conn:
         conn.execute("PRAGMA journal_mode = WAL;")
 
-    run_sql_script(DB_PATH, INIT_SQL_PATH)
-    run_sql_script(DB_PATH, SEED_SQL_PATH)
+    # Run Alembic schema migrations
+    run_migrations()
 
     with sqlite3.connect(DB_PATH, check_same_thread=False, timeout=15.0) as conn:
         conn.execute("PRAGMA foreign_keys = ON;")

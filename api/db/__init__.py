@@ -1,6 +1,7 @@
 from db.db import (
     get_db,
     init_and_seed_db,
+    run_migrations,
     create_admin_if_no_users,
     DB_PATH,
     INIT_SQL_PATH,
@@ -12,6 +13,7 @@ from db.db import (
 __all__ = [
     "get_db",
     "init_and_seed_db",
+    "run_migrations",
     "create_admin_if_no_users",
     "DB_PATH",
     "INIT_SQL_PATH",

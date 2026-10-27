@@ -14,5 +14,23 @@ uv run uvicorn main:app --reload --port 8000
 ```
 
 At every application startup, the server automatically executes:
-- `db/init.sql`: Creates `user`, `food`, `logged_foods`, `logged_food`, `weight`, and `target` tables if they don't already exist.
-- `db/seed.sql`: Seeds default reference foods, daily nutrition targets, and test users (`admin` / `password123` with `is_admin = 1`, `user1` and `user2` / `password123` with `is_admin = 0`) using idempotent `INSERT OR IGNORE` queries.
+- Alembic database migrations up to `head` (`alembic upgrade head`), ensuring all schema tables, indexes, and full-text search triggers are up to date.
+- Default admin initialization (`DEFAULT_ADMIN_PASSWORD` from `.env`) and development seed data if in development mode.
+
+## Database Migrations (Alembic)
+
+Database schema changes are managed via Alembic.
+
+```bash
+# Check current migration revision
+alembic current
+
+# Run all pending migrations
+alembic upgrade head
+
+# Create a new migration revision
+alembic revision -m "add_new_column_to_food"
+
+# Revert last migration
+alembic downgrade -1
+```

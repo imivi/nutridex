@@ -37,6 +37,11 @@ class Settings(BaseSettings):
         alias="DATABASE_PATH",
         description="Path to the SQLite database file",
     )
+    database_url: Optional[str] = Field(
+        default=None,
+        alias="DATABASE_URL",
+        description="Full database connection URL (e.g. postgresql://... or sqlite:///...)",
+    )
 
     @field_validator("env", mode="before")
     @classmethod

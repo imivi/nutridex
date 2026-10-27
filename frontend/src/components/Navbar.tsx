@@ -25,7 +25,7 @@ export function Navbar() {
     { href: '/', label: 'Diary' },
     { href: '/stats', label: 'Statistics' },
     { href: '/foods', label: 'Foods' },
-    { href: '/weights', label: 'Weights' },
+    { href: '/weight', label: 'Weight' },
     { href: '/settings', label: 'Settings' },
   ]
 

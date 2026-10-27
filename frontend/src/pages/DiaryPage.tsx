@@ -11,6 +11,7 @@ import {
 import { useAuth } from '../store/authStore'
 import { getTodayString, shiftDateString, formatFriendlyDate } from '../utils/date'
 import type { DayLogResponse, SyncPayload, Food, WeightRecord, TargetRecord } from '../types'
+import { LogWeightModal } from '../components/LogWeightModal'
 import styles from './DiaryPage.module.css'
 
 function formatNutrientInt(val: number): number {
@@ -31,7 +32,6 @@ export function DiaryPage() {
   const [debouncedCandidate, setDebouncedCandidate] = useState('')
 
   // Weight logging state
-  const [newWeightInput, setNewWeightInput] = useState('')
   const [isWeightModalOpen, setIsWeightModalOpen] = useState(false)
 
   const backdropRef = useRef<HTMLDivElement | null>(null)
@@ -58,30 +58,6 @@ export function DiaryPage() {
     },
     enabled: !!user,
   })
-
-  // Add weight mutation for the current day
-  const addWeightMutation = useMutation({
-    mutationFn: async (weight_kg: number) => {
-      const res = await api.post<WeightRecord>('/weights', {
-        day: currentDay,
-        weight_kg,
-      })
-      return res.data
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['weights'] })
-      setNewWeightInput('')
-      setIsWeightModalOpen(false)
-    },
-  })
-
-  const handleAddWeight = (e: React.FormEvent) => {
-    e.preventDefault()
-    const val = parseFloat(newWeightInput)
-    if (!isNaN(val) && val > 0) {
-      addWeightMutation.mutate(val)
-    }
-  }
 
   // Fetch daily targets for user
   const { data: target } = useQuery<TargetRecord>({
@@ -974,65 +950,12 @@ export function DiaryPage() {
       </section>
 
       {/* Weight Logging Modal */}
-      {isWeightModalOpen && (
-        <div
-          className={styles.modalOverlay}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsWeightModalOpen(false)
-          }}
-        >
-          <div className={styles.modalContent} role="dialog" aria-modal="true">
-            <div className={styles.modalHeader}>
-              <h3 className={styles.modalTitle}>Log Weight</h3>
-              <button
-                type="button"
-                className={styles.closeBtn}
-                onClick={() => setIsWeightModalOpen(false)}
-                aria-label="Close"
-              >
-                ✕
-              </button>
-            </div>
-            <p className={styles.modalSubtitle}>
-              Log weight entry for <strong>{currentDay}</strong>
-            </p>
-
-            <form onSubmit={handleAddWeight} className={styles.modalForm}>
-              <div className={styles.fieldGroup}>
-                <label htmlFor="modalWeight">Weight (kg)</label>
-                <input
-                  id="modalWeight"
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  placeholder="e.g. 75.5"
-                  value={newWeightInput}
-                  onChange={(e) => setNewWeightInput(e.target.value)}
-                  autoFocus
-                  required
-                />
-              </div>
-
-              <div className={styles.modalFooter}>
-                <button
-                  type="button"
-                  className={styles.cancelBtn}
-                  onClick={() => setIsWeightModalOpen(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className={styles.submitBtn}
-                  disabled={!newWeightInput || addWeightMutation.isPending}
-                >
-                  {addWeightMutation.isPending ? 'Saving...' : 'Save weight'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <LogWeightModal
+        isOpen={isWeightModalOpen}
+        onClose={() => setIsWeightModalOpen(false)}
+        initialDay={currentDay}
+        showDatePicker={false}
+      />
     </div>
   )
 }

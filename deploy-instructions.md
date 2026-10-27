@@ -294,7 +294,7 @@ To enable zero-touch deployment to your VPS, navigate in GitHub to:
 
 | Secret Name | Required? | Default | Description & Example |
 | :--- | :--- | :--- | :--- |
-| `VPS_HOST` | **Required** | *None* | The public IPv4 address or domain of your VPS (e.g. `203.0.113.10` or `nutridex.imivi.dev`). If not set, remote deployment is skipped automatically without error. |
+| `VPS_HOST` | **Required** | *None* | The public IPv4 address or domain of your VPS (e.g. `203.0.113.10` or `nutridex.imivi.dev`). If not set, the deployment job will fail with an error. |
 | `VPS_SSH_KEY` | **Required** | *None* | The **private** SSH key used by GitHub Actions to log into the VPS (see key generation steps below). Must include full headers (`-----BEGIN ...-----` and `-----END ...-----`). |
 | `VPS_USERNAME` | Optional | `nutridex` | The SSH username on the VPS. Defaults to `nutridex` if omitted. |
 | `VPS_PORT` | Optional | `22` | The SSH port on the VPS. Defaults to `22` if omitted. |
@@ -325,7 +325,7 @@ It is best practice to generate a dedicated SSH key pair exclusively for GitHub 
 4. **Add to GitHub Secrets:**
    - Copy the entire output (including `-----BEGIN OPENSSH PRIVATE KEY-----` and `-----END OPENSSH PRIVATE KEY-----`).
    - In GitHub repository settings, create the secret named `VPS_SSH_KEY` and paste the private key.
-   - Remove the temporary private key file on the VPS:
+   - Remove the temporary key files (both the private key and public key file) from the VPS, as the public key is already safely stored in `~/.ssh/authorized_keys`:
      ```bash
      rm ~/.ssh/github_actions_deploy ~/.ssh/github_actions_deploy.pub
      ```

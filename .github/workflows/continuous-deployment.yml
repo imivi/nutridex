@@ -99,20 +99,24 @@ jobs:
     name: Deploy to VPS
     needs: [build-backend, build-frontend]
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     steps:
-      - name: Check if VPS deployment secrets are set
-        id: check_secrets
+      - name: Validate VPS deployment secrets
         run: |
-          if [ -n "${{ secrets.VPS_HOST }}" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "VPS_HOST secret not configured. Skipping automatic remote deployment."
+          missing=0
+          if [ -z "${{ secrets.VPS_HOST }}" ]; then
+            echo "::error::Missing secret 'VPS_HOST'. Configure it under Settings -> Secrets and variables -> Actions."
+            missing=1
+          fi
+          if [ -z "${{ secrets.VPS_SSH_KEY }}" ]; then
+            echo "::error::Missing secret 'VPS_SSH_KEY'. Configure it under Settings -> Secrets and variables -> Actions."
+            missing=1
+          fi
+          if [ "$missing" -eq 1 ]; then
+            exit 1
           fi
 
       - name: Deploy via SSH to VPS
-        if: steps.check_secrets.outputs.configured == 'true'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.VPS_HOST }}

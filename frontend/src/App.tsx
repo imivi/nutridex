@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Route, Switch, Redirect } from 'wouter'
 import { Navbar } from './components/Navbar'
+import { HomePage } from './pages/HomePage'
 import { DiaryPage } from './pages/DiaryPage'
 import { StatsPage } from './pages/StatsPage'
 import { FoodsPage } from './pages/FoodsPage'
@@ -9,6 +10,12 @@ import { SettingsPage } from './pages/SettingsPage'
 import { AuthPage } from './pages/AuthPage'
 import { useAuth } from './store/authStore'
 import styles from './App.module.css'
+
+function RootRoute() {
+  const { user, isLoading } = useAuth()
+  if (isLoading) return null
+  return user ? <DiaryPage /> : <HomePage />
+}
 
 function App() {
   const { checkAuth } = useAuth()
@@ -22,7 +29,7 @@ function App() {
       <Navbar />
       <main>
         <Switch>
-          <Route path="/" component={DiaryPage} />
+          <Route path="/" component={RootRoute} />
           <Route path="/stats" component={StatsPage} />
           <Route path="/foods" component={FoodsPage} />
           <Route path="/weight" component={WeightsPage} />

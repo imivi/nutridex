@@ -750,15 +750,55 @@ export function DiaryPage() {
         </div>
 
         {(() => {
-          const matchedItems = (dayData?.items || [])
+          const rawMatchedItems = (dayData?.items || [])
             .map((item, originalIndex) => ({ ...item, originalIndex }))
             .filter((item) => Boolean(item.food_id))
 
-          if (matchedItems.length === 0) {
+          if (rawMatchedItems.length === 0) {
             return (
               <p className={styles.emptyState}>No matched items for this day yet.</p>
             )
           }
+
+          // Aggregate duplicate foods into a single row, combining amount and nutrients
+          const groupedMap = new Map<string | number, (typeof rawMatchedItems)[0]>()
+
+          for (const item of rawMatchedItems) {
+            const key =
+              item.food_id != null
+                ? item.food_id
+                : (item.description || item.raw_description || '').trim().toLowerCase()
+
+            const existing = groupedMap.get(key)
+            if (!existing) {
+              groupedMap.set(key, {
+                ...item,
+                nutrients: item.nutrients ? { ...item.nutrients } : null,
+              })
+            } else {
+              existing.grams = Math.round((existing.grams + item.grams) * 10) / 10
+              if (item.nutrients) {
+                if (!existing.nutrients) {
+                  existing.nutrients = { ...item.nutrients }
+                } else {
+                  existing.nutrients.calories += item.nutrients.calories
+                  existing.nutrients.carbs += item.nutrients.carbs
+                  existing.nutrients.protein += item.nutrients.protein
+                  existing.nutrients.fats += item.nutrients.fats
+                  existing.nutrients.fiber += item.nutrients.fiber
+                }
+              }
+              if (
+                item.suggestions &&
+                item.suggestions.length > 0 &&
+                (!existing.suggestions || existing.suggestions.length === 0)
+              ) {
+                existing.suggestions = [...item.suggestions]
+              }
+            }
+          }
+
+          const matchedItems = Array.from(groupedMap.values())
 
           return (
             <div className={styles.tableWrapper}>
@@ -805,7 +845,7 @@ export function DiaryPage() {
                         : 0
 
                     return (
-                      <tr key={item.id ?? item.originalIndex}>
+                      <tr key={item.food_id ?? item.id ?? item.originalIndex}>
                         <td className={styles.foodName}>
                           {item.description || item.raw_description || 'Unknown item'}
                           {suggestions.length > 0 && (

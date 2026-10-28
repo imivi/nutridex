@@ -92,15 +92,6 @@ export function DiaryPage() {
   const normalizedCandidate = activeCandidate ? debouncedCandidate.toLowerCase() : ''
   const isDebouncing = activeCandidate.toLowerCase() !== normalizedCandidate
 
-  // Cached candidate text to maintain smooth text during slide-out transitions
-  const [cachedCandidate, setCachedCandidate] = useState('')
-  useEffect(() => {
-    if (activeSegment?.foodDescriptionCandidate) {
-      setCachedCandidate(activeSegment.foodDescriptionCandidate)
-    }
-  }, [activeSegment?.foodDescriptionCandidate])
-
-  const displayCandidate = activeSegment?.foodDescriptionCandidate || cachedCandidate
   const isSuggestionsOpen = Boolean(isTextareaFocused && activeSegment)
 
   // Query and cache suggestions with React Query (cached per unique food query text)
@@ -574,6 +565,14 @@ export function DiaryPage() {
                 const backdropSpans: BackdropSpan[] = []
 
                 allSegments.forEach((seg) => {
+                  const dayItem =
+                    dayData?.items?.[seg.index] ??
+                    dayData?.items?.find(
+                      (item) =>
+                        item.description?.toLowerCase() === seg.foodDescription.toLowerCase() ||
+                        item.raw_description?.toLowerCase() === seg.foodDescription.toLowerCase()
+                    )
+
                   const isActive =
                     isTextareaFocused &&
                     activeSegment &&
@@ -582,17 +581,25 @@ export function DiaryPage() {
                       Math.min(activeSegment.endIndex, seg.endIndex)
 
                   if (isActive) {
+                    const isHigh =
+                      isCursorHighConfidence || Boolean(dayItem?.food_id)
                     backdropSpans.push({
                       startIndex: seg.startIndex,
                       endIndex: seg.endIndex,
-                      className: isCursorHighConfidence
+                      className: isHigh
                         ? styles.activeFoodMark
                         : styles.lowConfidenceActiveMark,
                     })
                   } else {
-                    const dayItem = dayData?.items?.[seg.index]
-                    // Highlight in yellow if food item has low confidence or is unmatched
-                    if (dayItem && dayItem.food_id == null) {
+                    if (dayItem && dayItem.food_id != null) {
+                      // Highlight good matches in green
+                      backdropSpans.push({
+                        startIndex: seg.startIndex,
+                        endIndex: seg.endIndex,
+                        className: styles.goodMatchMark,
+                      })
+                    } else if (dayItem && dayItem.food_id == null) {
+                      // Highlight low confidence or unmatched in yellow
                       backdropSpans.push({
                         startIndex: seg.startIndex,
                         endIndex: seg.endIndex,
@@ -679,67 +686,47 @@ export function DiaryPage() {
             />
           </div>
 
-          {/* Live fuzzy matching suggestions to the right of the textarea (sliding animation) */}
-          <div
-            className={`${styles.cursorSuggestionsContainer} ${
-              isSuggestionsOpen ? styles.cursorSuggestionsVisible : ''
-            }`}
-            aria-hidden={!isSuggestionsOpen}
-            onMouseDown={(e) => e.preventDefault()}
-          >
-            <div className={styles.cursorSuggestionsCard}>
-              <div className={styles.cursorSuggestionsHeader}>
-                <span className={styles.cursorQueryLabel}>
-                  Suggestions for <strong>&ldquo;{displayCandidate}&rdquo;</strong>:
-                </span>
-              </div>
-
+          {/* Live fuzzy matching suggestions below the textarea (minimal pill/badge style) */}
+          {isSuggestionsOpen && (
+            <div
+              className={styles.cursorSuggestionsBar}
+              onMouseDown={(e) => e.preventDefault()}
+            >
               {cursorMatches.length === 0 ? (
                 <span className={styles.noMatchesText}>
                   {isSearchingSuggestions
                     ? 'Searching catalog...'
-                    : 'No match found in catalog. You can add it in Foods tab.'}
+                    : 'No match found in catalog'}
                 </span>
               ) : (
-                <div className={styles.cursorMatchesList}>
-                  {cursorMatches.map((food, idx) => {
-                    const isBestMatch = idx === 0
+                <div className={styles.cursorSuggestionsList}>
+                  {cursorMatches.map((food) => {
                     const isConfidenceHigh = (food.score ?? 100) >= 75
                     return (
                       <button
                         key={food.id}
                         type="button"
-                        className={`${styles.cursorMatchPill} ${
-                          isBestMatch && isConfidenceHigh ? styles.cursorMatchPillBest : ''
-                        } ${!isConfidenceHigh ? styles.cursorMatchPillLowConfidence : ''}`}
+                        className={`${styles.cursorBadge} ${
+                          isConfidenceHigh
+                            ? styles.cursorBadgeHigh
+                            : styles.cursorBadgeLow
+                        }`}
                         onClick={() => handleSelectCursorMatch(food)}
-                        title={
-                          isBestMatch && isConfidenceHigh
-                            ? `Best high-confidence match: ${food.description} (${food.calories_100g} kcal/100g)`
-                            : !isConfidenceHigh
-                            ? `Low confidence match (${food.score ? Math.round(food.score) : 0}%): ${food.description} (${food.calories_100g} kcal/100g)`
-                            : `Click to insert ${food.description} (${food.calories_100g} kcal/100g)`
-                        }
+                        title={`Replace with ${food.description} (${food.calories_100g} kcal/100g)`}
                       >
-                        <div className={styles.pillLeft}>
-                          <span className={styles.pillName}>{food.description}</span>
-                          {isBestMatch && isConfidenceHigh && (
-                            <span className={styles.bestMatchBadge}>✓ Best match</span>
-                          )}
-                          {!isConfidenceHigh && (
-                            <span className={styles.lowConfidenceBadge}>
-                              Low match {food.score ? `(${Math.round(food.score)}%)` : ''}
-                            </span>
-                          )}
-                        </div>
-                        <span className={styles.pillCalories}>{food.calories_100g} kcal</span>
+                        <span className={styles.cursorBadgeName}>
+                          {food.description}
+                        </span>
+                        <span className={styles.cursorBadgeCal}>
+                          {food.calories_100g} kcal
+                        </span>
                       </button>
                     )
                   })}
                 </div>
               )}
             </div>
-          </div>
+          )}
         </div>
       </section>
 

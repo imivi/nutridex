@@ -484,17 +484,11 @@
   font-weight: 500;
 }
 
-/* Diary layout with side-by-side editor and live suggestions */
+/* Diary layout containing textarea editor and suggestions below */
 .diaryLayout {
   display: flex;
-  gap: 1.25rem;
-  align-items: stretch;
-}
-
-@media (max-width: 768px) {
-  .diaryLayout {
-    flex-direction: column;
-  }
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 /* Editor container with backdrop highlight */
@@ -526,11 +520,18 @@
   box-sizing: border-box;
 }
 
-.activeFoodMark {
+.goodMatchMark {
   background-color: #dcfce7;
   color: transparent;
   border-radius: 3px;
   box-shadow: 0 0 0 2px #dcfce7;
+}
+
+.activeFoodMark {
+  background-color: #bbf7d0;
+  color: transparent;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px #86efac;
 }
 
 .lowConfidenceMark {
@@ -593,210 +594,113 @@
   100% { transform: scale(0.9); opacity: 0.5; }
 }
 
-/* Cursor suggestions panel to the right of the textarea (sliding animation) */
-.cursorSuggestionsContainer {
-  width: 0;
-  max-width: 0;
-  opacity: 0;
-  visibility: hidden;
-  overflow: hidden;
-  flex-shrink: 0;
-  margin-left: -1.25rem;
-  pointer-events: none;
-  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              max-width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              margin 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.22s ease,
-              visibility 0.28s;
-}
-
-.cursorSuggestionsVisible {
-  width: 420px;
-  max-width: 420px;
-  opacity: 1;
-  visibility: visible;
-  margin-left: 0;
-  pointer-events: auto;
-}
-
-.cursorSuggestionsCard {
-  width: 420px;
-  box-sizing: border-box;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-top: 3px solid #16a34a;
-  border-radius: 8px;
-  padding: 0.85rem 1rem;
+/* Live cursor suggestions below the textarea (minimal pill/badge style) */
+.cursorSuggestionsBar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  max-height: 220px;
-  overflow-y: auto;
-  transform: translateX(18px);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0.25rem 0;
+  animation: fadeIn 0.15s ease-out;
 }
 
-.cursorSuggestionsVisible .cursorSuggestionsCard {
-  transform: translateX(0);
-}
-
-@media (max-width: 768px) {
-  .cursorSuggestionsContainer {
-    width: 100%;
-    max-width: 100%;
-    max-height: 0;
-    margin-left: 0;
-    margin-top: -1.25rem;
-    transition: max-height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                margin 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                opacity 0.22s ease,
-                visibility 0.28s;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
-
-  .cursorSuggestionsVisible {
-    max-height: 280px;
-    margin-top: 0;
-  }
-
-  .cursorSuggestionsCard {
-    width: 100%;
-    max-height: 240px;
-    transform: translateY(-10px);
-  }
-
-  .cursorSuggestionsVisible .cursorSuggestionsCard {
+  to {
+    opacity: 1;
     transform: translateY(0);
   }
 }
 
-.cursorSuggestionsHeader {
-  font-size: 0.775rem;
+.cursorSuggestionsLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
   color: #64748b;
-  border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 0.35rem;
-}
-
-.cursorQueryLabel {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 0.25rem;
   white-space: nowrap;
 }
 
-.cursorQueryLabel strong {
-  color: #0f172a;
-}
-
-.cursorMatchesList {
+.cursorSuggestionsList {
   display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.cursorMatchPill {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
-  padding: 0.35rem 0.65rem;
-  font-size: 0.8rem;
-  color: #334155;
-  cursor: pointer;
-  text-align: left;
-  width: 100%;
-  transition: all 0.15s ease;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
-.cursorMatchPill:hover {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
-  color: #15803d;
-}
-
-.cursorMatchPillBest {
-  background: #f0fdf4;
-  border-color: #86efac;
-  color: #15803d;
-  box-shadow: 0 1px 2px rgba(22, 163, 74, 0.08);
-}
-
-.cursorMatchPillBest:hover {
-  background: #dcfce7;
-  border-color: #4ade80;
-}
-
-.cursorMatchPillBest .pillCalories {
-  color: #16a34a;
-  font-weight: 500;
-}
-
-.cursorMatchPillLowConfidence {
-  background: #fffdf5;
-  border-color: #fef08a;
-}
-
-.cursorMatchPillLowConfidence:hover {
-  background: #fef9c3;
-  border-color: #fde047;
-}
-
-.pillLeft {
-  display: flex;
+.cursorBadge {
+  display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  min-width: 0;
-  overflow: hidden;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  outline: none;
+  transition: all 0.15s ease;
+  line-height: 1.3;
 }
 
-.bestMatchBadge {
-  font-size: 0.65rem;
-  font-weight: 600;
-  background: #dcfce7;
-  color: #15803d;
+/* High confidence / match: green theme */
+.cursorBadgeHigh {
+  background: #f0fdf4;
   border: 1px solid #bbf7d0;
-  padding: 0.08rem 0.35rem;
-  border-radius: 4px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  flex-shrink: 0;
+  color: #15803d;
 }
 
-.lowConfidenceBadge {
-  font-size: 0.65rem;
-  font-weight: 600;
-  background: #fef3c7;
-  color: #92400e;
+.cursorBadgeHigh:hover {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+  transform: translateY(-1px);
+  box-shadow: 0 1px 3px rgba(22, 163, 74, 0.15);
+}
+
+.cursorBadgeHigh .cursorBadgeCal {
+  color: #16a34a;
+}
+
+/* Low confidence / match: amber/yellow theme */
+.cursorBadgeLow {
+  background: #fffbeb;
   border: 1px solid #fde68a;
-  padding: 0.08rem 0.35rem;
-  border-radius: 4px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  flex-shrink: 0;
+  color: #92400e;
 }
 
-.pillName {
+.cursorBadgeLow:hover {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #78350f;
+  transform: translateY(-1px);
+  box-shadow: 0 1px 3px rgba(217, 119, 6, 0.15);
+}
+
+.cursorBadgeLow .cursorBadgeCal {
+  color: #b45309;
+}
+
+.cursorBadgeName {
   font-weight: 500;
   text-transform: capitalize;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.pillCalories {
+.cursorBadgeCal {
   font-size: 0.725rem;
-  color: #94a3b8;
-  white-space: nowrap;
+  font-weight: 400;
+  opacity: 0.9;
 }
 
 .noMatchesText {
   font-size: 0.775rem;
   color: #94a3b8;
   font-style: italic;
-  padding: 0.5rem 0;
+  padding: 0.15rem 0.25rem;
 }
 
 /* Minimal Table: clean border-bottom rules only, no enclosed container box */

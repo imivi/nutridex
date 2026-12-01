@@ -133,3 +133,7 @@ In production, the host VPS Nginx handles HTTPS/SSL and routes requests to `127.
    ```bash
    docker compose up -d --build
    ```
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).

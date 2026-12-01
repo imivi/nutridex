@@ -1,12 +1,36 @@
-# Nutridex
+<p align="center">
+  <img src="frontend/public/clover.svg" alt="Nutridex Logo" width="84" />
+</p>
 
-Nutridex is an app that lets users log foods they eat and display information on their calories and nutrients.
+<h1 align="center">Nutridex</h1>
+
+<p align="center">
+  Log what you eat in natural language and track your calories, macronutrients, and weight trends.
+</p>
 
 Each food must be weighed and entered in natural language. For example (for any given day):
 
-`
+```
 100g potatoes, 130 grams of pasta, chocolate 12g
-`
+```
+
+## Demo & Screenshots
+
+### Demo Video
+
+<video src="https://github.com/imivi/nutridex/raw/main/docs/video.mp4" controls width="100%">
+  <a href="https://github.com/imivi/nutridex/blob/main/docs/video.mp4">Watch Demo Video</a>
+</video>
+
+### Screenshots
+
+| Food Diary | Statistics |
+| :---: | :---: |
+| ![Food Diary](docs/log.png) | ![Statistics](docs/stats.png) |
+
+| Foods Catalog | Weight Tracking |
+| :---: | :---: |
+| ![Foods Catalog](docs/foods.png) | ![Weight Tracking](docs/weight.png) |
 
 ## Architecture
 

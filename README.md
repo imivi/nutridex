@@ -77,32 +77,10 @@ Users authenticate using server-side session cookies:
 
 Users can log their weight, even multiple times per day.
 
-#### Trend Calculation: Exponential Smoothing
+#### Trend Calculation & Projection
 
-The application displays a scatter plot with logged weights and a curved trend line using Single Exponential Smoothing (SES).
-
-$$S_t = \alpha \cdot Y_t + (1 - \alpha) \cdot S_{t-1}$$
-
-* $S_t$ is today's calculated trend weight.
-* $Y_t$ is the actual scale reading today.
-* $S_{t-1}$ is the previous trend weight.
-* $\alpha$ is the smoothing constant (often set around **0.1** in weight tracking applications, effectively shifting the trend ~10% toward the daily measurement).
-
-Because people do not always weigh in at uniform 24-hour intervals, adjust the smoothing parameter $\alpha$ dynamically as a function of elapsed time ($\Delta t$) between entries to handle missing days accurately.
-
-#### Trend projection (weight prediction)
-
-To forecast future values or project goal dates, deliberately **do not project from raw daily measurements**. Instead, project from the **smoothed trend line** to avoid erratic date jumps caused by random daily spikes.
-
-1. **Window Selection:** The app selects a recent evaluation window of trend points (e.g., the last 7 to 30 days).
-2. **Rate of Change (Slope):** It fits an Ordinary Least Squares (OLS) **simple linear regression** over the recent smoothed trend points:
-
-$$\text{Slope } (m) = \frac{n \sum (x y) - \sum x \sum y}{n \sum x^2 - (\sum x)^2}$$
-
-Here, $m$ represents your current loss or gain rate (e.g., $-0.2\text{ kg/day}$).
-3. **Linear Extrapolation:**
-* **Next Value:** $\hat{Y}_{t+k} = S_t + (m \times k)$
-* **Days to Goal:** $\text{Days} = \frac{\text{Current Trend} - \text{Goal Weight}}{\vert{}m\vert{}}$
+- **Smoothed Trend Line:** The weight chart plots raw weigh-ins alongside a smoothed trend line using Single Exponential Smoothing (SES). Each new entry nudges the trend slightly (~10%) toward the latest scale reading, dynamically adjusting for gaps when days are skipped.
+- **Weight Prediction:** Future weight estimates and goal dates are projected from the **smoothed trend line** rather than raw daily readings—fitting a simple linear regression over a recent window of trend points (e.g., the last 7–30 days) to estimate the current rate of change without erratic jumps from day-to-day water-weight fluctuations.
 
 ## Running with Docker
 

@@ -4,23 +4,23 @@
 
 <h1 align="center">Nutridex</h1>
 
-<p align="center">
-  Log what you eat in natural language and track your calories, macronutrients, and weight trends.
-</p>
+Log what you eat in natural language and track your calories, macronutrients, and weight trends.
 
-Each food must be weighed and entered in natural language. For example (for any given day):
+Enter each food with its weight, get a summary of nutrition facts and calories. For example:
 
 ```
 100g potatoes, 130 grams of pasta, chocolate 12g
 ```
 
+Open source and designed for **self-hosting**.
+
 ## Demo & Screenshots
 
-### Demo Video
+### Demo
 
-<video src="https://github.com/imivi/nutridex/raw/main/docs/video.mp4" controls width="100%">
-  <a href="https://github.com/imivi/nutridex/blob/main/docs/video.mp4">Watch Demo Video</a>
-</video>
+<p align="center">
+  <img src="docs/video.webp" alt="Nutridex Demo" width="420" />
+</p>
 
 ### Screenshots
 
